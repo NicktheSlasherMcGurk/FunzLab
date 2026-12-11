@@ -1,0 +1,2326 @@
+F<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunzLab — Le funzioni passo dopo passo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Tema Chiaro Morbido (Default) */
+      --bg-main: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-soft: #eef3f9;
+      --bg-input: #e2e8f0;
+      --border: #cbd5e1;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --canvas-bg: #fafcff;
+      --canvas-grid: rgba(100, 116, 139, 0.16);
+      --canvas-axis: #334155;
+      --canvas-text: #334155;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-soft: #273549;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --canvas-bg: #0b1220;
+      --canvas-grid: rgba(148, 163, 184, 0.14);
+      --canvas-axis: #94a3b8;
+      --canvas-text: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono, .math { font-family: 'JetBrains Mono', monospace; }
+    .math {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .soft-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .app-header { background: rgba(15, 23, 42, 0.92); }
+
+    .nav-tab {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+    }
+    .nav-tab:hover { border-color: var(--accent); color: var(--text-main); }
+    .nav-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+    }
+    [data-theme="dark"] .nav-tab.active { color: #0f172a; }
+
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--text-main); }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    [data-theme="dark"] .pill-btn.active { color: #0f172a; }
+    .pill-btn.done-pill { border-color: var(--emerald); }
+
+    .ctrl-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    [data-theme="dark"] .ctrl-btn.active { color: #0f172a; }
+
+    .callout {
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      border-left: 4px solid var(--accent);
+      background: var(--bg-soft);
+    }
+    .callout.prereq { border-left-color: var(--amber); background: rgba(217, 119, 6, 0.08); }
+    .callout.guide { border-left-color: var(--emerald); background: rgba(5, 150, 105, 0.08); }
+    .callout.why { border-left-color: var(--accent); background: rgba(2, 132, 199, 0.09); }
+    .callout.warn { border-left-color: var(--rose); background: rgba(225, 29, 72, 0.08); }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 240px;
+      background: var(--canvas-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .canvas-wrap.line-wrap { aspect-ratio: 16 / 4; min-height: 110px; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .opt-btn {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--emerald); background: rgba(5, 150, 105, 0.14); }
+    .opt-btn.wrong { border-color: var(--rose); background: rgba(225, 29, 72, 0.12); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .badge-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      opacity: 0.48;
+      filter: grayscale(0.8);
+      transition: all 0.2s ease;
+    }
+    .badge-card.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: var(--emerald);
+      background: rgba(5, 150, 105, 0.08);
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       HEADER FISSO
+       =================================================================== -->
+  <header class="app-header px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center font-extrabold text-white mono text-sm shadow">
+          f(x)
+        </div>
+        <div>
+          <div class="font-bold text-sm sm:text-base leading-tight">FunzLab </div>
+          <div class="text-xs" style="color:var(--text-muted);"> Le funzioni passo dopo passo</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="soft-box px-3 py-1.5 flex items-center gap-1.5" style="color:var(--amber);">
+          <i class="fa-solid fa-star"></i> XP: <span id="hdr-xp" class="mono">0</span>
+        </span>
+        <div class="soft-box px-3 py-1.5 flex items-center gap-2">
+          <div class="w-20 h-2 rounded-full overflow-hidden" style="background:var(--bg-input);">
+            <div id="hdr-prog-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span id="hdr-prog-txt" class="mono" style="color:var(--text-muted);">0%</span>
+        </div>
+        <button id="btn-open-kit" class="ctrl-btn" style="border-color:var(--amber);color:var(--amber);">
+          🛟 Kit di Ripasso (Basi)
+        </button>
+        <button id="btn-open-form" class="ctrl-btn" style="border-color:var(--accent);color:var(--accent);">
+          📖 Formulario Semplice
+        </button>
+        <button id="btn-theme" class="ctrl-btn" title="Cambia tema">
+          <i class="fa-solid fa-moon mr-1"></i> Scuro
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       CONTENUTO PRINCIPALE
+       =================================================================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 pt-5 pb-4 flex-1">
+    <!-- 5 TAB PRINCIPALI -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6" role="tablist">
+      <button class="nav-tab active" data-tab="start">🧭 0. Partenza (Ripasso Lampo)</button>
+      <button class="nav-tab" data-tab="theory">🔬 1. Teoria Guidata & Grafici</button>
+      <button class="nav-tab" data-tab="examples">📝 2. Esempi Svolti Passo-Passo</button>
+      <button class="nav-tab" data-tab="gym">🎯 3. Palestra Guidata</button>
+      <button class="nav-tab col-span-2 sm:col-span-1" data-tab="progress">🏆 4. I Miei Progressi</button>
+    </nav>
+
+    <!-- =================================================================
+         TAB 1: 0. PARTENZA (RIPASSO LAMPO)
+         ================================================================= -->
+    <section id="tab-start" class="tab-panel active space-y-6">
+      <div class="card p-5">
+        <h1 class="text-xl font-bold mb-1">Partiamo dalle basi.</h1>
+        <p class="text-sm" style="color:var(--text-muted);">
+          Prima di esplorare le funzioni, usa questi 3 mini-laboratori per riscaldarti su piano cartesiano, intervalli e piccole regole di calcolo. Puoi tornarci quando vuoi.
+        </p>
+      </div>
+
+      <!-- Mini-Lab 1: Piano Cartesiano -->
+      <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 space-y-3">
+          <h2 class="text-base font-bold">1. Il Piano Cartesiano in 30 secondi</h2>
+          <p class="text-sm" style="color:var(--text-muted);">
+            Un punto <span class="math">P(x, y)</span> si trova sempre in due passi: prima ti sposti in <strong>orizzontale</strong> con <span class="math">x</span> (destra +, sinistra −), poi in <strong>verticale</strong> con <span class="math">y</span> (su +, giù −).
+          </p>
+          <div class="soft-box p-3.5 space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span><span class="math">x</span> = passo orizzontale</span>
+                <span id="cart-x-lbl" class="mono font-bold" style="color:var(--accent);">x = 2</span>
+              </div>
+              <input type="range" id="cart-x" min="-5" max="5" step="1" value="2" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span><span class="math">y</span> = passo verticale</span>
+                <span id="cart-y-lbl" class="mono font-bold" style="color:var(--emerald);">y = 3</span>
+              </div>
+              <input type="range" id="cart-y" min="-5" max="5" step="1" value="3" />
+            </div>
+          </div>
+          <div id="cart-info" class="callout guide text-xs font-semibold"></div>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="canvas-wrap"><canvas id="cv-cart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Mini-Lab 2: Traduttore di Intervalli -->
+      <div class="card p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">2. Traduttore di Intervalli</h2>
+          <p class="text-sm" style="color:var(--text-muted);">
+            Clicca un'espressione per vedere come si disegna sulla retta dei numeri e come si scrive con le parentesi: <strong>quadra [ ] = incluso ●</strong>, <strong>tonda ( ) = escluso ○</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="int-btns">
+          <button class="ctrl-btn active" data-int="0">x ≥ 3</button>
+          <button class="ctrl-btn" data-int="1">x &lt; 4</button>
+          <button class="ctrl-btn" data-int="2">x ≠ 2</button>
+          <button class="ctrl-btn" data-int="3">-2 &lt; x &lt; 2</button>
+          <button class="ctrl-btn" data-int="4">x ≤ -3 ∨ x ≥ 0</button>
+        </div>
+        <div class="canvas-wrap line-wrap"><canvas id="cv-int"></canvas></div>
+        <div id="int-info" class="callout why text-sm"></div>
+      </div>
+
+      <!-- Mini-Lab 3: Mini-Check Prerequisiti -->
+      <div class="card p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">3. Mini-Check Prerequisiti (3 domande lampo)</h2>
+          <p class="text-sm" style="color:var(--text-muted);">Metti alla prova le 3 regole d'oro che userai più spesso. Nessun voto, solo pratica!</p>
+        </div>
+        <div id="precheck-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: 1. TEORIA GUIDATA & GRAFICI (6 MODULI)
+         ================================================================= -->
+    <section id="tab-theory" class="tab-panel">
+      <div class="flex flex-wrap gap-2 mb-5" id="mod-pills">
+        <button class="pill-btn active" data-mod="1">1. Funzione & Test Verticale</button>
+        <button class="pill-btn" data-mod="2">2. A Tratti & |x|</button>
+        <button class="pill-btn" data-mod="3">3. Dominio & Uguaglianza</button>
+        <button class="pill-btn" data-mod="4">4. Segno, Simmetrie & Monotonia</button>
+        <button class="pill-btn" data-mod="5">5. Iniettiva, Suriettiva, Biiettiva</button>
+        <button class="pill-btn" data-mod="6">6. Inversa & Composta</button>
+      </div>
+
+      <!-- MODULO 1 -->
+      <div class="mod-pane" id="mod-1">
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <h2 class="text-lg font-bold">1. Cos'è una Funzione & Test Rette Verticali</h2>
+            <div class="callout prereq">
+              <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Saper leggere le coordinate <span class="math">(x, y)</span> di un punto sul piano cartesiano.
+            </div>
+            <div class="callout">
+              <strong>In parole semplici:</strong> Immagina un <strong>distributore automatico</strong>. Digiti un codice (<span class="math">x</span>, l'ingresso) e ottieni <strong>un solo</strong> prodotto (<span class="math">y</span>, l'uscita). Se digitando lo stesso codice uscissero due cose diverse, la macchina sarebbe rotta: non sarebbe una funzione!
+              <div class="mt-2 text-xs" style="color:var(--text-muted);">
+                • <strong>Dominio:</strong> tutti gli ingressi <span class="math">x</span> ammessi.<br/>
+                • <strong>Codominio:</strong> l'insieme di arrivo (di solito <span class="math">ℝ</span>).<br/>
+                • <strong>Immagine:</strong> le uscite <span class="math">y</span> effettivamente raggiunte.
+              </div>
+            </div>
+            <div class="callout guide">
+              <strong>🔎 Cosa osservare (Guida passo-passo):</strong>
+              <ol class="list-decimal pl-4 mt-1 space-y-1 text-xs">
+                <li>Muovi lo slider su <span class="math">y = 2x - 1</span>: la linea verticale tocca sempre <strong>1 solo punto</strong> (verde).</li>
+                <li>Passa a <span class="math">x² + y² = 9</span> (circonferenza) e metti <span class="math">k = 0</span>: i punti diventano <strong>2</strong> (rossi) → NON è una funzione!</li>
+              </ol>
+            </div>
+            <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="1">Ho capito questo modulo ✓ (+25 XP)</button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap gap-1.5" id="m1-btns">
+              <button class="ctrl-btn active" data-c="lin">y = 2x - 1</button>
+              <button class="ctrl-btn" data-c="par">y = x² - 2</button>
+              <button class="ctrl-btn" data-c="abs">y = |x|</button>
+              <button class="ctrl-btn" data-c="cir">x² + y² = 9</button>
+              <button class="ctrl-btn" data-c="y2x">y² = x</button>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-m1"></canvas></div>
+            <div class="soft-box p-3">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Sposta la linea verticale <span class="math">x = k</span></span>
+                <span id="m1-k-lbl" class="mono font-bold" style="color:var(--accent);">k = 1.0</span>
+              </div>
+              <input type="range" id="m1-sl" min="-4" max="4" step="0.5" value="1" />
+            </div>
+            <div id="m1-machine" class="callout why text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 2 -->
+      <div class="mod-pane hidden" id="mod-2">
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <h2 class="text-lg font-bold">2. Funzioni a Tratti & Valore Assoluto</h2>
+            <div class="callout prereq">
+              <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Saper leggere i simboli <span class="math">≤</span> (minore o uguale, pallino pieno ●) e <span class="math">&gt;</span> (strettamente maggiore, pallino vuoto ○).
+            </div>
+            <div class="callout">
+              <strong>In parole semplici:</strong> Una funzione a tratti è come una <strong>tariffa a fasce</strong>: in base al valore di <span class="math">x</span> che inserisci, scegli la formula giusta. Anche il valore assoluto <span class="math">|x|</span> è una funzione a tratti: se <span class="math">x ≥ 0</span> lo lascia uguale, se <span class="math">x &lt; 0</span> gli cambia segno per renderlo positivo.
+            </div>
+            <div class="callout guide">
+              <strong>🔎 Cosa osservare (Guida passo-passo):</strong>
+              <ol class="list-decimal pl-4 mt-1 space-y-1 text-xs">
+                <li>Seleziona <span class="math">h(x)</span> e porta lo slider esattamente a <span class="math">x = 1.0</span>: guarda quale pallino si accende (il pallino pieno ● in (1, 3)!).</li>
+                <li>Sposta subito a <span class="math">x = 1.5</span>: vedrai il punto "saltare" sul secondo ramo.</li>
+              </ol>
+            </div>
+            <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="2">Ho capito questo modulo ✓ (+25 XP)</button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap gap-2" id="m2-btns">
+              <button class="ctrl-btn active" data-c="piece">h(x) = { x+2 (x≤1) ; -x+5 (x&gt;1) }</button>
+              <button class="ctrl-btn" data-c="abs">f(x) = |x|</button>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-m2"></canvas></div>
+            <div class="soft-box p-3">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Scegli il valore di <span class="math">x</span></span>
+                <span id="m2-x-lbl" class="mono font-bold" style="color:var(--accent);">x = 1.0</span>
+              </div>
+              <input type="range" id="m2-sl" min="-3" max="4" step="0.5" value="1" />
+            </div>
+            <div id="m2-calc" class="callout why text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 3 -->
+      <div class="mod-pane hidden" id="mod-3">
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <h2 class="text-lg font-bold">3. Classificazione, Dominio & Uguaglianza</h2>
+            <div class="callout prereq">
+              <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Le 2 regole d'oro: mai dividere per 0; sotto radice quadrata serve un numero <span class="math">≥ 0</span>.
+            </div>
+            <div class="callout">
+              <strong>In parole semplici:</strong> Il <strong>Dominio</strong> è la lista di tutti i numeri che puoi inserire senza "rompere" la formula (cioè evitando le <strong>zone vietate</strong>).
+              <div class="mt-2 text-xs" style="color:var(--text-muted);">
+                • <strong>Algebriche:</strong> Intere (es. <span class="math">x²-2</span>), Fratte (<span class="math">x</span> al denominatore), Irrazionali (<span class="math">x</span> sotto radice).<br/>
+                • <strong>Trascendenti:</strong> esponenziali, logaritmi, seno/coseno.<br/>
+                • <strong>Uguaglianza:</strong> Due funzioni sono uguali solo se hanno la stessa formula <strong>e lo stesso identico dominio</strong>!
+              </div>
+            </div>
+            <div class="callout guide">
+              <strong>🔎 Cosa osservare (Guida passo-passo):</strong>
+              <ol class="list-decimal pl-4 mt-1 space-y-1 text-xs">
+                <li>Su <span class="math">1/(x-1)</span> osserva la barriera rossa in <span class="math">x = 1</span> (divisione per zero).</li>
+                <li>Su <span class="math">√(x-2)</span> osserva la zona oscurata a sinistra di 2 (radice negativa).</li>
+                <li>Sul confronto, nota il "buco" in <span class="math">(1, 2)</span>: basta un solo punto mancante per rendere due funzioni diverse!</li>
+              </ol>
+            </div>
+            <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="3">Ho capito questo modulo ✓ (+25 XP)</button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap gap-1.5" id="m3-btns">
+              <button class="ctrl-btn active" data-c="frac">f(x) = 1/(x - 1)</button>
+              <button class="ctrl-btn" data-c="sqrt">g(x) = √(x - 2)</button>
+              <button class="ctrl-btn" data-c="hole">x + 1 vs (x² - 1)/(x - 1)</button>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-m3"></canvas></div>
+            <div id="m3-info" class="callout warn text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 4 -->
+      <div class="mod-pane hidden" id="mod-4">
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <h2 class="text-lg font-bold">4. Segno, Zeri, Simmetrie & Monotonia</h2>
+            <div class="callout prereq">
+              <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Ricordare che sopra l'asse <span class="math">x</span> la <span class="math">y</span> è positiva (+), sotto è negativa (−), e sull'asse vale 0.
+            </div>
+            <div class="callout">
+              <strong>In parole semplici:</strong>
+              <ul class="list-disc pl-4 mt-1 space-y-1 text-xs" style="color:var(--text-muted);">
+                <li><strong>Zeri:</strong> i punti dove il grafico taglia l'asse <span class="math">x</span> (<span class="math">f(x) = 0</span>).</li>
+                <li><strong>Pari:</strong> piegando il foglio lungo l'asse <span class="math">y</span>, i due lati combaciano (<span class="math">f(-x) = f(x)</span>).</li>
+                <li><strong>Dispari:</strong> ruotando il foglio di 180° attorno all'origine, il grafico resta uguale (<span class="math">f(-x) = -f(x)</span>).</li>
+                <li><strong>Monotonia:</strong> leggendo da sinistra a destra, la curva sale (<strong>crescente</strong>) o scende (<strong>decrescente</strong>)?</li>
+              </ul>
+            </div>
+            <div class="callout guide">
+              <strong>🔎 Cosa osservare (Guida passo-passo):</strong>
+              <ol class="list-decimal pl-4 mt-1 space-y-1 text-xs">
+                <li>Su <span class="math">x² - 2</span> muovi lo slider e guarda i punti simmetrici <span class="math">P</span> e <span class="math">P'</span> alla stessa altezza.</li>
+                <li>Su <strong>Densità dell'Acqua</strong> porta la temperatura a <span class="math">4 °C</span>: prima sale, poi scende!</li>
+              </ol>
+            </div>
+            <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="4">Ho capito questo modulo ✓ (+25 XP)</button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap gap-1.5" id="m4-btns">
+              <button class="ctrl-btn active" data-c="x2m2">f(x) = x² - 2 (Pari)</button>
+              <button class="ctrl-btn" data-c="x3">f(x) = x³ (Dispari)</button>
+              <button class="ctrl-btn" data-c="water">Densità Acqua d(T)</button>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-m4"></canvas></div>
+            <div class="soft-box p-3">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span id="m4-sl-title">Esplora il punto <span class="math">x</span></span>
+                <span id="m4-x-lbl" class="mono font-bold" style="color:var(--accent);">x = 1.5</span>
+              </div>
+              <input type="range" id="m4-sl" min="0.5" max="2.5" step="0.25" value="1.5" />
+            </div>
+            <div id="m4-info" class="callout why text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 5 -->
+      <div class="mod-pane hidden" id="mod-5">
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <h2 class="text-lg font-bold">5. Iniettiva, Suriettiva, Biiettiva</h2>
+            <div class="callout prereq">
+              <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Saper tracciare mentalmente una linea <strong>orizzontale</strong> <span class="math">y = k</span>.
+            </div>
+            <div class="callout">
+              <strong>In parole semplici:</strong> Usa il <strong>Test delle Rette Orizzontali</strong> (immagina di tagliare il grafico orizzontalmente a ogni altezza <span class="math">y = k</span>):
+              <div class="mt-2 text-xs space-y-1" style="color:var(--text-muted);">
+                • <strong>Iniettiva:</strong> ogni linea orizzontale tocca il grafico <strong>al massimo 1 volta</strong> (≤ 1). Nessun "doppione"!<br/>
+                • <strong>Suriettiva:</strong> ogni linea orizzontale tocca il grafico <strong>almeno 1 volta</strong> (≥ 1). Tutto il codominio è coperto.<br/>
+                • <strong>Biiettiva:</strong> tocca <strong>esattamente 1 volta</strong> (= 1). Corrispondenza perfetta!
+              </div>
+            </div>
+            <div class="callout guide">
+              <strong>🔎 Cosa osservare (Guida passo-passo):</strong>
+              <ol class="list-decimal pl-4 mt-1 space-y-1 text-xs">
+                <li>Su <span class="math">y = x²</span> prova <span class="math">k = 2</span> (2 tocchi → non iniettiva) e <span class="math">k = -1</span> (0 tocchi → non suriettiva su ℝ).</li>
+                <li>Passa a <span class="math">y = 2x - 1</span> o <span class="math">y = x³</span>: ovunque sposti <span class="math">k</span>, il tocco è sempre 1 solo!</li>
+              </ol>
+            </div>
+            <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="5">Ho capito questo modulo ✓ (+25 XP)</button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap gap-1.5" id="m5-btns">
+              <button class="ctrl-btn active" data-c="x2">y = x² (ℝ → ℝ)</button>
+              <button class="ctrl-btn" data-c="lin">y = 2x - 1 (ℝ → ℝ)</button>
+              <button class="ctrl-btn" data-c="x3">y = x³ (ℝ → ℝ)</button>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-m5"></canvas></div>
+            <div class="soft-box p-3">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Sposta la linea orizzontale <span class="math">y = k</span></span>
+                <span id="m5-k-lbl" class="mono font-bold" style="color:var(--amber);">k = 2.0</span>
+              </div>
+              <input type="range" id="m5-sl" min="-3" max="4" step="0.5" value="2" />
+            </div>
+            <div id="m5-info" class="callout why text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULO 6 -->
+      <div class="mod-pane hidden" id="mod-6">
+        <div class="card p-5 space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-3">
+              <h2 class="text-lg font-bold">6. Funzione Inversa & Funzioni Composte</h2>
+              <div class="callout prereq">
+                <strong>🛟 Prima di iniziare (Cosa ti serve):</strong> Saper isolare una lettera in una piccola equazione (es. da <span class="math">x = 2y - 1</span> ricavare <span class="math">y</span>).
+              </div>
+              <div class="callout">
+                <strong>Inversa (<span class="math">f⁻¹</span>):</strong> È la funzione che <strong>torna indietro</strong>. Graficamente è lo specchio rispetto alla diagonale <span class="math">y = x</span>: il punto <span class="math">P(a, b)</span> diventa <span class="math">P'(b, a)</span>. Per invertire <span class="math">y = x²</span>, teniamo solo il ramo <span class="math">x ≥ 0</span> e otteniamo <span class="math">y = √x</span>.
+              </div>
+              <div class="callout guide">
+                <strong>🔎 Cosa osservare:</strong> Muovi lo slider <span class="math">a</span> qui accanto e guarda come le coordinate di <span class="math">P</span> e <span class="math">P'</span> si scambiano di posto!
+              </div>
+              <button class="btn-mod-done w-full py-2.5 rounded-xl font-bold text-sm border-2 transition" data-mod="6">Ho capito questo modulo ✓ (+25 XP)</button>
+            </div>
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex flex-wrap gap-2" id="m6-btns">
+                <button class="ctrl-btn active" data-c="lin">f(x) = 2x - 1  ↔  f⁻¹(x) = (x+1)/2</button>
+                <button class="ctrl-btn" data-c="sq">f(x) = x² (x≥0)  ↔  f⁻¹(x) = √x</button>
+              </div>
+              <div class="canvas-wrap"><canvas id="cv-m6"></canvas></div>
+              <div class="soft-box p-3">
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Muovi il punto <span class="math">P(a, f(a))</span></span>
+                  <span id="m6-a-lbl" class="mono font-bold" style="color:var(--accent);">a = 1.5</span>
+                </div>
+                <input type="range" id="m6-sl" min="0" max="2.5" step="0.25" value="1.5" />
+              </div>
+              <div id="m6-info" class="callout why text-xs font-semibold"></div>
+            </div>
+          </div>
+
+          <!-- Mini-Lab B: Macchina della Composizione -->
+          <div class="soft-box p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base">🏭 Macchina della Composizione: (g ∘ f)(x) = g(f(x))</h3>
+              <p class="text-xs" style="color:var(--text-muted);">
+                È una catena di montaggio a 2 stazioni: in <span class="math">g(f(x))</span> entra prima in <strong>f</strong> e poi in <strong>g</strong>. Usiamo <span class="math">f(x) = 2x + 1</span> e <span class="math">g(x) = x² - 3</span>. Sposta <span class="math">x</span> e nota che l'ordine cambia il risultato!
+              </p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Scegli il numero in ingresso <span class="math">x</span></span>
+                <span id="comp-x-lbl" class="mono font-bold" style="color:var(--accent);">x = 1</span>
+              </div>
+              <input type="range" id="comp-sl" min="-3" max="3" step="1" value="1" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mono">
+              <div class="card p-3.5 space-y-1">
+                <div class="font-bold text-sm" style="color:var(--accent);">1) Prima f, poi g → g(f(x))</div>
+                <div id="comp-gf-step1"></div>
+                <div id="comp-gf-step2" class="font-bold" style="color:var(--emerald);"></div>
+              </div>
+              <div class="card p-3.5 space-y-1">
+                <div class="font-bold text-sm" style="color:var(--violet);">2) Prima g, poi f → f(g(x))</div>
+                <div id="comp-fg-step1"></div>
+                <div id="comp-fg-step2" class="font-bold" style="color:var(--amber);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: 2. ESEMPI SVOLTI PASSO-PASSO (8 ESEMPI)
+         ================================================================= -->
+    <section id="tab-examples" class="tab-panel">
+      <div class="flex flex-wrap gap-2 mb-5" id="ex-pills">
+        <button class="pill-btn active" data-ex="0">1. Retta & Parabola</button>
+        <button class="pill-btn" data-ex="1">2. A Tratti & |x-3|</button>
+        <button class="pill-btn" data-ex="2">3. Dominio Fratta</button>
+        <button class="pill-btn" data-ex="3">4. Dominio Radice</button>
+        <button class="pill-btn" data-ex="4">5. Uguaglianza (Buco)</button>
+        <button class="pill-btn" data-ex="5">6. Simmetria & Segno</button>
+        <button class="pill-btn" data-ex="6">7. Biiettiva & Inversa</button>
+        <button class="pill-btn" data-ex="7">8. Composizione</button>
+      </div>
+
+      <div class="card p-5 space-y-4">
+        <div>
+          <h2 id="ex-title" class="text-lg font-bold mb-1"></h2>
+          <div id="ex-prompt" class="callout text-sm"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            <div id="ex-steps" class="space-y-3"></div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button id="btn-ex-next" class="px-4 py-2 rounded-xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white transition">Mostra prossimo passaggio →</button>
+              <button id="btn-ex-all" class="ctrl-btn">Mostra tutto</button>
+              <button id="btn-ex-reset" class="ctrl-btn">↺ Ricomincia</button>
+            </div>
+          </div>
+          <div class="lg:col-span-5" id="ex-cv-col">
+            <div id="ex-cap" class="text-xs font-semibold mb-1.5" style="color:var(--text-muted);"></div>
+            <div class="canvas-wrap"><canvas id="cv-ex"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: 3. PALESTRA GUIDATA (6 MISSIONI × 6 = 36 ESERCIZI)
+         ================================================================= -->
+    <section id="tab-gym" class="tab-panel">
+      <div id="gym-list" class="space-y-4">
+        <div class="card p-5">
+          <h2 class="text-lg font-bold mb-1">🎯 Palestra Guidata — 6 Missioni (36 esercizi)</h2>
+          <p class="text-sm" style="color:var(--text-muted);">
+            Scegli una missione. Ogni domanda ha <strong>due livelli di aiuto</strong> (senza nessuna penalità!) e puoi riprovare tutte le volte che vuoi fino a capire bene.
+          </p>
+        </div>
+        <div id="mission-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="gym-quiz" class="hidden max-w-3xl mx-auto">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-gym-back" class="ctrl-btn">← Torna alle Missioni</button>
+            <span id="gym-m-title" class="text-sm font-bold" style="color:var(--accent);"></span>
+            <span id="gym-q-cnt" class="text-sm font-bold mono">1 / 6</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--bg-input);">
+            <div id="gym-q-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all" style="width:0%"></div>
+          </div>
+
+          <div id="gym-cv-wrap" class="canvas-wrap max-w-md mx-auto hidden"><canvas id="cv-gym"></canvas></div>
+
+          <div id="gym-q-text" class="text-base font-semibold"></div>
+
+          <!-- Due livelli di aiuto senza penalità -->
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-h1" class="ctrl-btn text-xs" style="border-color:var(--amber);color:var(--amber);">💡 Aiuto 1: Ricorda la regola</button>
+            <button id="btn-h2" class="ctrl-btn text-xs" style="border-color:var(--accent);color:var(--accent);">🪜 Aiuto 2: Primo passaggio guidato</button>
+          </div>
+          <div id="box-h1" class="callout prereq hidden text-xs"></div>
+          <div id="box-h2" class="callout why hidden text-xs"></div>
+
+          <!-- Opzioni mescolate con Fisher-Yates -->
+          <div id="gym-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="gym-fb" class="hidden callout text-sm"></div>
+
+          <div class="flex justify-end">
+            <button id="btn-gym-next" class="hidden px-5 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition">Prossima domanda →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 5: 4. I MIEI PROGRESSI
+         ================================================================= -->
+    <section id="tab-progress" class="tab-panel">
+      <div class="card p-5 space-y-6">
+        <h2 class="text-lg font-bold">🏆 I Miei Progressi</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="soft-box p-4 text-center">
+            <div id="p-xp" class="text-3xl font-extrabold mono" style="color:var(--amber);">0</div>
+            <div class="text-xs mt-1" style="color:var(--text-muted);">Punti XP Guadagnati</div>
+          </div>
+          <div class="soft-box p-4 text-center">
+            <div id="p-mods" class="text-3xl font-extrabold mono" style="color:var(--accent);">0 / 6</div>
+            <div class="text-xs mt-1" style="color:var(--text-muted);">Moduli di Teoria Completati</div>
+          </div>
+          <div class="soft-box p-4 text-center">
+            <div id="p-gym" class="text-3xl font-extrabold mono" style="color:var(--emerald);">0 / 36</div>
+            <div class="text-xs mt-1" style="color:var(--text-muted);">Esercizi Palestra Completati</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-3">Avanzamento per Missione</h3>
+          <div id="p-bars" class="space-y-3"></div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-3">I Tuoi Badge</h3>
+          <div id="p-badges" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <div class="pt-4 border-t flex justify-end" style="border-color:var(--border);">
+          <button id="btn-open-reset" class="ctrl-btn text-xs" style="border-color:var(--rose);color:var(--rose);">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Ricomincia percorso
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       MODALE 1: KIT DI RIPASSO (BASI)
+       =================================================================== -->
+  <div class="modal-overlay" id="modal-kit">
+    <div class="card p-6 max-w-3xl w-full max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b" style="border-color:var(--border);">
+        <h2 class="text-lg font-bold">🛟 Kit di Ripasso (Basi)</h2>
+        <button id="btn-close-kit" class="ctrl-btn">✕ Chiudi</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="callout">
+          <div class="font-bold text-sm mb-1">1. Piano Cartesiano P(x, y)</div>
+          La prima coordinata (<span class="math">x</span>) dice quanto ti sposti in <strong>orizzontale</strong> (destra +, sinistra −).<br/>
+          La seconda (<span class="math">y</span>) dice quanto ti sposti in <strong>verticale</strong> (su +, giù −).
+        </div>
+        <div class="callout guide">
+          <div class="font-bold text-sm mb-1">2. Simboli e Intervalli</div>
+          <span class="math">ℝ</span> = tutti i numeri reali · <span class="math">≠</span> = diverso · <span class="math">∪</span> = unione ("oppure").<br/>
+          Parentesi <strong>quadre [ ]</strong> = numero <strong>incluso ●</strong> (<span class="math">≤, ≥</span>).<br/>
+          Parentesi <strong>tonde ( )</strong> = numero <strong>escluso ○</strong> (<span class="math">&lt;, &gt;, ∞</span>).
+        </div>
+        <div class="callout prereq">
+          <div class="font-bold text-sm mb-1">3. Equazioni e Disequazioni Base</div>
+          • Per isolare la <span class="math">x</span>, sposta i termini cambiando segno: <span class="math">2x - 6 = 0 → 2x = 6 → x = 3</span>.<br/>
+          • <strong>Attenzione al segno meno!</strong> Se moltiplichi o dividi per <span class="math">-1</span> in una disequazione, <strong>il verso si gira</strong>: <span class="math">-x &gt; -4 → x &lt; 4</span>.<br/>
+          • <span class="math">x² - 9 = 0 → x² = 9 → x = ±3</span> (sia +3 che -3 al quadrato fanno 9!).
+        </div>
+        <div class="callout warn">
+          <div class="font-bold text-sm mb-1">4. Le 2 Regole d'Oro del Dominio</div>
+          <strong>Regola 1:</strong> Non si può <strong>mai dividere per 0</strong> (Denominatore <span class="math">≠ 0</span>).<br/>
+          <strong>Regola 2:</strong> Sotto una radice quadrata (indice pari) serve un numero <strong>≥ 0</strong> (se è al denominatore, strettamente <strong>&gt; 0</strong>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODALE 2: FORMULARIO SEMPLICE
+       =================================================================== -->
+  <div class="modal-overlay" id="modal-form">
+    <div class="card p-6 max-w-3xl w-full max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b" style="border-color:var(--border);">
+        <h2 class="text-lg font-bold">📖 Formulario Semplice — Le Funzioni</h2>
+        <button id="btn-close-form" class="ctrl-btn">✕ Chiudi</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="callout"><strong>Funzione:</strong> Ad ogni <span class="math">x</span> corrisponde una sola <span class="math">y</span>. Test verticale: max 1 tocco.</div>
+        <div class="callout prereq"><strong>Dominio:</strong> Le <span class="math">x</span> permesse (Den <span class="math">≠ 0</span>; radice pari <span class="math">≥ 0</span>; radice dispari sempre ok).</div>
+        <div class="callout warn"><strong>Uguaglianza:</strong> <span class="math">f = g</span> solo se hanno stessa formula <strong>e stesso dominio</strong>.</div>
+        <div class="callout guide"><strong>Pari / Dispari:</strong> Pari <span class="math">f(-x)=f(x)</span> (specchio asse y); Dispari <span class="math">f(-x)=-f(x)</span> (rotazione origine).</div>
+        <div class="callout"><strong>Iniettiva / Suriettiva / Biiettiva:</strong> Test orizzontale: ≤1 (In.), ≥1 (Sur.), =1 (Bi.).</div>
+        <div class="callout guide"><strong>Inversa & Composta:</strong> <span class="math">f⁻¹</span> scambia <span class="math">x</span> e <span class="math">y</span> (specchio su <span class="math">y=x</span>). <span class="math">(g∘f)(x) = g(f(x))</span> (prima f, poi g).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODALE 3: CONFERMA RESET (NO window.confirm)
+       =================================================================== -->
+  <div class="modal-overlay" id="modal-reset">
+    <div class="card p-6 max-w-sm w-full text-center space-y-4">
+      <h3 class="text-base font-bold">Vuoi ricominciare il percorso?</h3>
+      <p class="text-xs" style="color:var(--text-muted);">Tutti i punti XP, i moduli spuntati, gli esercizi e i badge torneranno a zero.</p>
+      <div class="flex justify-center gap-3">
+        <button id="btn-cancel-reset" class="ctrl-btn">Annulla</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl font-bold text-xs bg-rose-600 text-white">Sì, ricomincia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       JAVASCRIPT
+       =================================================================== -->
+  <script>
+    'use strict';
+
+    /* 1. FISHER-YATES SHUFFLE */
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* 2. STATE & PERSISTENCE */
+    const STORAGE_KEY = 'funlab_guida_v1';
+    let state = {
+      xp: 0,
+      theme: 'light',
+      modulesDone: {},
+      gymDone: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = Object.assign(state, JSON.parse(raw));
+      } catch (e) {}
+      applyTheme(state.theme);
+      updateHeaderAndButtons();
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('btn-theme').innerHTML = t === 'light'
+        ? '<i class="fa-solid fa-moon mr-1"></i> Scuro'
+        : '<i class="fa-solid fa-sun mr-1"></i> Chiaro';
+      redrawVisibleCanvases();
+    }
+
+    /* 3. CANVAS ENGINE (Retina DPR) */
+    function getColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        bg: s.getPropertyValue('--canvas-bg').trim(),
+        grid: s.getPropertyValue('--canvas-grid').trim(),
+        axis: s.getPropertyValue('--canvas-axis').trim(),
+        text: s.getPropertyValue('--canvas-text').trim(),
+        accent: s.getPropertyValue('--accent').trim(),
+        violet: s.getPropertyValue('--violet').trim(),
+        emerald: s.getPropertyValue('--emerald').trim(),
+        amber: s.getPropertyValue('--amber').trim(),
+        rose: s.getPropertyValue('--rose').trim()
+      };
+    }
+
+    function createPlot(canvas, xMin, xMax, yMin, yMax, opts = {}) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      const c = getColors();
+      const pad = opts.pad || { l: 38, r: 16, t: 16, b: 28 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const sx = opts.stepX || 1, sy = opts.stepY || 1;
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = Math.ceil(xMin / sx) * sx; x <= xMax + 1e-6; x += sx) {
+        const px = toX(x); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph);
+      }
+      for (let y = Math.ceil(yMin / sy) * sy; y <= yMax + 1e-6; y += sy) {
+        const py = toY(y); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.6; ctx.beginPath();
+      if (yMin <= 0 && yMax >= 0) { const y0 = toY(0); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); }
+      if (xMin <= 0 && xMax >= 0) { const x0 = toX(0); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, pad.t + ph); }
+      ctx.stroke();
+
+      ctx.fillStyle = c.text; ctx.font = '600 10px JetBrains Mono, monospace';
+      const yAxis = (yMin <= 0 && yMax >= 0) ? toY(0) : pad.t + ph;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let x = Math.ceil(xMin / sx) * sx; x <= xMax + 1e-6; x += sx) {
+        if (Math.abs(x) < 1e-6 && xMin < 0 && xMax > 0) continue;
+        ctx.fillText(Number.isInteger(x) ? x : x.toFixed(1), toX(x), Math.min(yAxis + 4, h - 14));
+      }
+      const xAxis = (xMin <= 0 && xMax >= 0) ? toX(0) : pad.l;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let y = Math.ceil(yMin / sy) * sy; y <= yMax + 1e-6; y += sy) {
+        if (Math.abs(y) < 1e-6 && yMin < 0 && yMax > 0) continue;
+        const lbl = opts.yFmt ? opts.yFmt(y) : (Number.isInteger(y) ? y : y.toFixed(1));
+        ctx.fillText(lbl, Math.max(xAxis - 5, pad.l - 4), toY(y));
+      }
+
+      function plotFn(fn, color, lw = 2.8, range = [xMin, xMax], dashed = false) {
+        ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+        ctx.strokeStyle = color; ctx.lineWidth = lw;
+        if (dashed) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        const steps = 320, dx = (range[1] - range[0]) / steps;
+        let on = false, prevY = null;
+        for (let i = 0; i <= steps; i++) {
+          const x = range[0] + i * dx, y = fn(x);
+          if (y === null || !isFinite(y) || isNaN(y)) { on = false; prevY = null; continue; }
+          if (prevY !== null && Math.abs(y - prevY) > (yMax - yMin) * 0.6) on = false;
+          const px = toX(x), py = toY(y);
+          if (!on) { ctx.moveTo(px, py); on = true; } else ctx.lineTo(px, py);
+          prevY = y;
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      function pt(x, y, color, filled = true, r = 5.5, lbl = '') {
+        const px = toX(x), py = toY(y);
+        ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+        if (filled) { ctx.fillStyle = color; ctx.fill(); }
+        else { ctx.fillStyle = c.bg; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); }
+        if (lbl) {
+          ctx.fillStyle = color; ctx.font = '700 11px Lexend, sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+          ctx.fillText(lbl, px + 8, py - 5);
+        }
+        ctx.restore();
+      }
+
+      return { ctx, w, h, pad, pw, ph, toX, toY, c, plotFn, pt };
+    }
+
+    function waterDensity(T) { return 1.0 - 0.0000075 * Math.pow(T - 4, 2); }
+
+    /* 4. TAB 1 — PARTENZA (RIPASSO LAMPO) */
+    function drawCart() {
+      const p = createPlot(document.getElementById('cv-cart'), -5.5, 5.5, -5.5, 5.5);
+      if (!p) return;
+      const x = parseInt(document.getElementById('cart-x').value, 10);
+      const y = parseInt(document.getElementById('cart-y').value, 10);
+      document.getElementById('cart-x-lbl').textContent = `x = ${x}`;
+      document.getElementById('cart-y-lbl').textContent = `y = ${y}`;
+
+      // Highlight quadrant
+      if (x !== 0 && y !== 0) {
+        const qx = x > 0 ? p.toX(0) : p.pad.l;
+        const qw = x > 0 ? p.pad.l + p.pw - p.toX(0) : p.toX(0) - p.pad.l;
+        const qy = y > 0 ? p.pad.t : p.toY(0);
+        const qh = y > 0 ? p.toY(0) - p.pad.t : p.pad.t + p.ph - p.toY(0);
+        p.ctx.fillStyle = 'rgba(2, 132, 199, 0.07)';
+        p.ctx.fillRect(qx, qy, qw, qh);
+      }
+
+      // Dashed projections
+      p.ctx.save(); p.ctx.setLineDash([5, 4]); p.ctx.lineWidth = 2;
+      p.ctx.strokeStyle = p.c.accent;
+      p.ctx.beginPath(); p.ctx.moveTo(p.toX(x), p.toY(0)); p.ctx.lineTo(p.toX(x), p.toY(y)); p.ctx.stroke();
+      p.ctx.strokeStyle = p.c.emerald;
+      p.ctx.beginPath(); p.ctx.moveTo(p.toX(0), p.toY(y)); p.ctx.lineTo(p.toX(x), p.toY(y)); p.ctx.stroke();
+      p.ctx.restore();
+
+      p.pt(x, y, p.c.rose, true, 6.5, `P(${x}, ${y})`);
+
+      let quad = 'sull\'origine O(0, 0)';
+      if (x > 0 && y > 0) quad = 'nel 1° Quadrante (+, +)';
+      else if (x < 0 && y > 0) quad = 'nel 2° Quadrante (−, +)';
+      else if (x < 0 && y < 0) quad = 'nel 3° Quadrante (−, −)';
+      else if (x > 0 && y < 0) quad = 'nel 4° Quadrante (+, −)';
+      else if (x === 0 && y !== 0) quad = 'sull\'asse verticale y';
+      else if (y === 0 && x !== 0) quad = 'sull\'asse orizzontale x';
+
+      document.getElementById('cart-info').innerHTML =
+        `📍 Il punto <span class="math">P(${x}, ${y})</span> si trova <strong>${quad}</strong>.`;
+    }
+
+    const INTERVALS = [
+      { expr: 'x ≥ 3', not: '[3, +∞)', desc: 'Tutti i numeri da 3 in poi, 3 COMPRESO (pallino pieno ● e parentesi quadra).', segs: [[3, 6]], pts: [[3, true]] },
+      { expr: 'x < 4', not: '(-∞, 4)', desc: 'Tutti i numeri prima di 4, ma 4 ESCLUSO (pallino vuoto ○ e parentesi tonda).', segs: [[-6, 4]], pts: [[4, false]] },
+      { expr: 'x ≠ 2', not: '(-∞, 2) ∪ (2, +∞)  oppure  ℝ \\ {2}', desc: 'Tutti i numeri reali TRANNE il 2 (buco vuoto ○ in 2).', segs: [[-6, 2], [2, 6]], pts: [[2, false]] },
+      { expr: '-2 < x < 2', not: '(-2, 2)', desc: 'Tutti i numeri compresi tra -2 e 2, estremi ESCLUSI (pallini vuoti ○).', segs: [[-2, 2]], pts: [[-2, false], [2, false]] },
+      { expr: 'x ≤ -3 ∨ x ≥ 0', not: '(-∞, -3] ∪ [0, +∞)', desc: 'Due zone separate: da -3 in giù OPPURE da 0 in su, estremi INCLUSI ●.', segs: [[-6, -3], [0, 6]], pts: [[-3, true], [0, true]] }
+    ];
+    let intIdx = 0;
+    function drawIntLine() {
+      const canvas = document.getElementById('cv-int');
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height, c = getColors();
+      const padL = 28, padR = 28, yMid = h * 0.52;
+      const toX = v => padL + ((v + 6) / 12) * (w - padL - padR);
+
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, w, h);
+
+      // Base line
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, yMid); ctx.lineTo(w - padR, yMid); ctx.stroke();
+
+      // Ticks
+      ctx.fillStyle = c.text; ctx.font = '600 11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      for (let v = -5; v <= 5; v++) {
+        const px = toX(v);
+        ctx.beginPath(); ctx.moveTo(px, yMid - 5); ctx.lineTo(px, yMid + 5); ctx.stroke();
+        ctx.fillText(v, px, yMid + 22);
+      }
+
+      const item = INTERVALS[intIdx];
+      // Highlighted segments
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      item.segs.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(toX(a), yMid); ctx.lineTo(toX(b), yMid); ctx.stroke();
+      });
+
+      // Endpoints
+      item.pts.forEach(([v, closed]) => {
+        const px = toX(v);
+        ctx.beginPath(); ctx.arc(px, yMid, 7, 0, Math.PI * 2);
+        if (closed) { ctx.fillStyle = c.emerald; ctx.fill(); }
+        else { ctx.fillStyle = c.bg; ctx.fill(); ctx.strokeStyle = c.rose; ctx.lineWidth = 3; ctx.stroke(); }
+      });
+
+      document.getElementById('int-info').innerHTML =
+        `<strong>${item.expr}</strong> &nbsp;→&nbsp; Notazione a intervalli: <span class="math">${item.not}</span><br/><span class="text-xs" style="color:var(--text-muted);">${item.desc}</span>`;
+    }
+
+    const PRECHECKS = [
+      {
+        q: 'Quanto fa 5 / 0 ?',
+        opts: [{ t: 'Impossibile (non si divide per 0)', ok: true }, { t: 'Fa 0', ok: false }],
+        fbOk: 'Esatto! Dividere per 0 è sempre vietato.',
+        fbNo: 'Attenzione: 0 / 5 fa 0, ma 5 / 0 è impossibile!'
+      },
+      {
+        q: 'Nel campo dei numeri reali, √(-4) esiste?',
+        opts: [{ t: 'No, serve un numero ≥ 0 sotto radice quadrata', ok: true }, { t: 'Sì, fa -2', ok: false }],
+        fbOk: 'Perfetto! Nessun numero reale al quadrato fa -4.',
+        fbNo: 'Riprova: (-2)² fa +4, non -4. Sotto radice quadrata non possono stare numeri negativi.'
+      },
+      {
+        q: 'Se 4 - x > 0 diventa -x > -4, qual è il passo finale?',
+        opts: [{ t: 'x < 4 (cambio segno e giro il verso!)', ok: true }, { t: 'x > 4', ok: false }],
+        fbOk: 'Ottimo! Moltiplicando per -1 il segno > diventa <.',
+        fbNo: 'Ricorda la regola: quando cambi segno a entrambi i lati di una disequazione, il verso si inverte!'
+      }
+    ];
+    function renderPrechecks() {
+      const wrap = document.getElementById('precheck-list');
+      wrap.innerHTML = '';
+      PRECHECKS.forEach((pc, idx) => {
+        const box = document.createElement('div');
+        box.className = 'soft-box p-4 space-y-2.5';
+        box.innerHTML = `<div class="font-bold text-xs">${idx + 1}. ${pc.q}</div><div class="space-y-1.5" id="pc-opts-${idx}"></div><div id="pc-fb-${idx}" class="text-xs font-semibold hidden"></div>`;
+        wrap.appendChild(box);
+        const oWrap = box.querySelector(`#pc-opts-${idx}`);
+        const fb = box.querySelector(`#pc-fb-${idx}`);
+        shuffleArray(pc.opts).forEach(o => {
+          const b = document.createElement('button');
+          b.className = 'ctrl-btn w-full text-left text-xs';
+          b.textContent = o.t;
+          b.addEventListener('click', () => {
+            fb.classList.remove('hidden');
+            if (o.ok) { fb.style.color = 'var(--emerald)'; fb.textContent = '✅ ' + pc.fbOk; }
+            else { fb.style.color = 'var(--rose)'; fb.textContent = '💡 ' + pc.fbNo; }
+          });
+          oWrap.appendChild(b);
+        });
+      });
+    }
+
+    /* 5. TAB 2 — 6 MODULI DI TEORIA GUIDATA */
+    let m1Curve = 'lin';
+    function drawM1() {
+      const p = createPlot(document.getElementById('cv-m1'), -4.5, 4.5, -4.5, 4.5);
+      if (!p) return;
+      const k = parseFloat(document.getElementById('m1-sl').value);
+      document.getElementById('m1-k-lbl').textContent = `k = ${k.toFixed(1)}`;
+      let ys = [];
+      if (m1Curve === 'lin') { p.plotFn(x => 2*x - 1, p.c.accent); ys.push(2*k - 1); }
+      else if (m1Curve === 'par') { p.plotFn(x => x*x - 2, p.c.accent); ys.push(k*k - 2); }
+      else if (m1Curve === 'abs') { p.plotFn(x => Math.abs(x), p.c.accent); ys.push(Math.abs(k)); }
+      else if (m1Curve === 'cir') {
+        p.plotFn(x => 9-x*x>=0 ? Math.sqrt(9-x*x) : null, p.c.rose, 2.8, [-3,3]);
+        p.plotFn(x => 9-x*x>=0 ? -Math.sqrt(9-x*x) : null, p.c.rose, 2.8, [-3,3]);
+        if (Math.abs(k) < 3) { const y = Math.sqrt(9-k*k); ys.push(y, -y); }
+        else if (Math.abs(Math.abs(k)-3) < 0.05) ys.push(0);
+      } else if (m1Curve === 'y2x') {
+        p.plotFn(x => x>=0 ? Math.sqrt(x) : null, p.c.rose, 2.8, [0,4.5]);
+        p.plotFn(x => x>=0 ? -Math.sqrt(x) : null, p.c.rose, 2.8, [0,4.5]);
+        if (k > 0.02) ys.push(Math.sqrt(k), -Math.sqrt(k));
+        else if (Math.abs(k) <= 0.02) ys.push(0);
+      }
+      p.ctx.save(); p.ctx.strokeStyle = p.c.amber; p.ctx.lineWidth = 2; p.ctx.setLineDash([5,4]);
+      p.ctx.beginPath(); p.ctx.moveTo(p.toX(k), p.pad.t); p.ctx.lineTo(p.toX(k), p.pad.t+p.ph); p.ctx.stroke(); p.ctx.restore();
+      ys.forEach(y => { if (y >= -4.5 && y <= 4.5) p.pt(k, y, ys.length > 1 ? p.c.rose : p.c.emerald, true, 6.5); });
+
+      const box = document.getElementById('m1-machine');
+      if (ys.length === 1) {
+        box.className = 'callout guide text-xs font-semibold';
+        box.innerHTML = `✅ Macchina: entra <span class="math">x = ${k.toFixed(1)}</span> → esce <strong>1 solo valore</strong> <span class="math">y = ${ys[0].toFixed(2)}</span>. È una funzione!`;
+      } else if (ys.length > 1) {
+        box.className = 'callout warn text-xs font-semibold';
+        box.innerHTML = `❌ Macchina rotta: entra <span class="math">x = ${k.toFixed(1)}</span> → escono <strong>2 valori diversi</strong> (${ys[0].toFixed(2)} e ${ys[1].toFixed(2)}). NON è una funzione!`;
+      } else {
+        box.className = 'callout why text-xs font-semibold';
+        box.innerHTML = `ℹ️ Per <span class="math">x = ${k.toFixed(1)}</span> non ci sono intersezioni (questo valore è fuori dal dominio della curva).`;
+      }
+    }
+
+    let m2Curve = 'piece';
+    function drawM2() {
+      const p = createPlot(document.getElementById('cv-m2'), -3.5, 4.5, -1.5, 5.5);
+      if (!p) return;
+      const x = parseFloat(document.getElementById('m2-sl').value);
+      document.getElementById('m2-x-lbl').textContent = `x = ${x.toFixed(1)}`;
+      const calc = document.getElementById('m2-calc');
+      if (m2Curve === 'piece') {
+        p.plotFn(t => t + 2, p.c.accent, 2.8, [-3.5, 1]);
+        p.plotFn(t => -t + 5, p.c.violet, 2.8, [1.01, 4.5]);
+        p.pt(1, 3, p.c.accent, true, 6, '(1, 3) ●');
+        p.pt(1, 4, p.c.violet, false, 6, '(1, 4) ○');
+        if (x <= 1) {
+          const y = x + 2;
+          p.pt(x, y, p.c.emerald, true, 7);
+          calc.innerHTML = `🔹 Ramo attivo: <strong>x ≤ 1</strong> → uso <span class="math">x + 2</span> = ${x.toFixed(1)} + 2 = <strong>${y.toFixed(1)}</strong>`;
+        } else {
+          const y = -x + 5;
+          p.pt(x, y, p.c.emerald, true, 7);
+          calc.innerHTML = `🟣 Ramo attivo: <strong>x &gt; 1</strong> → uso <span class="math">-x + 5</span> = -(${x.toFixed(1)}) + 5 = <strong>${y.toFixed(1)}</strong>`;
+        }
+      } else {
+        p.plotFn(t => -t, p.c.violet, 2.8, [-3.5, 0]);
+        p.plotFn(t => t, p.c.accent, 2.8, [0, 4.5]);
+        const y = Math.abs(x);
+        p.pt(x, y, p.c.emerald, true, 7);
+        calc.innerHTML = x >= 0
+          ? `🔹 <strong>x ≥ 0</strong> → il valore assoluto lascia il numero uguale: <span class="math">|${x.toFixed(1)}| = ${y.toFixed(1)}</span>`
+          : `🟣 <strong>x &lt; 0</strong> → il valore assoluto cambia segno: <span class="math">|${x.toFixed(1)}| = -(${x.toFixed(1)}) = ${y.toFixed(1)}</span>`;
+      }
+    }
+
+    let m3Curve = 'frac';
+    function drawM3() {
+      const p = createPlot(document.getElementById('cv-m3'), -4, 5, -4, 5);
+      if (!p) return;
+      const info = document.getElementById('m3-info');
+      if (m3Curve === 'frac') {
+        p.ctx.save(); p.ctx.strokeStyle = p.c.rose; p.ctx.lineWidth = 2.5; p.ctx.setLineDash([6,4]);
+        p.ctx.beginPath(); p.ctx.moveTo(p.toX(1), p.pad.t); p.ctx.lineTo(p.toX(1), p.pad.t+p.ph); p.ctx.stroke(); p.ctx.restore();
+        p.plotFn(x => Math.abs(x-1)>0.06 ? 1/(x-1) : null, p.c.accent, 2.8);
+        info.innerHTML = '🚧 <strong>Zona vietata: x = 1</strong> (il denominatore diventa 1 - 1 = 0). Dominio: <span class="math">ℝ \\ {1}</span>.';
+      } else if (m3Curve === 'sqrt') {
+        p.ctx.fillStyle = 'rgba(225, 29, 72, 0.12)';
+        p.ctx.fillRect(p.pad.l, p.pad.t, p.toX(2) - p.pad.l, p.ph);
+        p.plotFn(x => x>=2 ? Math.sqrt(x-2) : null, p.c.emerald, 2.8, [2, 5]);
+        p.pt(2, 0, p.c.emerald, true, 6, 'Parte da x = 2 ●');
+        info.innerHTML = '🚧 <strong>Zona vietata: x &lt; 2</strong> (sotto radice verrebbe un numero negativo). Dominio: <span class="math">[2, +∞)</span>.';
+      } else {
+        p.plotFn(x => x + 1, p.c.accent, 2.8);
+        p.pt(1, 2, p.c.rose, false, 7, 'Buco (1, 2) in g(x)');
+        info.innerHTML = '⚠️ <strong>Non sono uguali!</strong> <span class="math">f(x) = x + 1</span> esiste ovunque (<span class="math">ℝ</span>), mentre <span class="math">g(x) = (x²-1)/(x-1)</span> ha un buco in <span class="math">x = 1</span>.';
+      }
+    }
+
+    let m4Curve = 'x2m2';
+    function drawM4() {
+      const sl = document.getElementById('m4-sl');
+      const info = document.getElementById('m4-info');
+      if (m4Curve === 'water') {
+        const p = createPlot(document.getElementById('cv-m4'), 0, 21, 0.9975, 1.0003, {
+          stepX: 4, stepY: 0.0005, pad: { l: 56, r: 14, t: 16, b: 28 }, yFmt: y => y.toFixed(4)
+        });
+        if (!p) return;
+        const T = parseFloat(sl.value);
+        document.getElementById('m4-x-lbl').textContent = `T = ${T.toFixed(1)} °C`;
+        p.plotFn(waterDensity, p.c.accent, 2.8, [0, 20]);
+        p.pt(4, 1.0, p.c.rose, true, 6, 'Massimo 4°C');
+        const d = waterDensity(T);
+        p.pt(T, d, p.c.emerald, true, 6.5);
+        info.innerHTML = T < 4
+          ? `📈 Tra 0°C e 4°C la curva <strong>sale (crescente)</strong>. A ${T.toFixed(1)}°C: d = ${d.toFixed(5)} g/cm³.`
+          : (T > 4 ? `📉 Oltre i 4°C la curva <strong>scende (decrescente)</strong>. A ${T.toFixed(1)}°C: d = ${d.toFixed(5)} g/cm³.`
+          : '⭐ A 4.0°C l\'acqua raggiunge la <strong>densità massima</strong> (1.00000 g/cm³)!');
+        return;
+      }
+
+      const p = createPlot(document.getElementById('cv-m4'), -3.2, 3.2, -3.5, 4.5);
+      if (!p) return;
+      const x = parseFloat(sl.value);
+      document.getElementById('m4-x-lbl').textContent = `x = ${x.toFixed(2)}`;
+      const fn = m4Curve === 'x2m2' ? t => t*t - 2 : t => t*t*t * 0.35;
+      // Sign shading
+      for (let t = -3.1; t < 3.1; t += 0.08) {
+        const y = fn(t);
+        p.ctx.fillStyle = y >= 0 ? 'rgba(5, 150, 105, 0.14)' : 'rgba(225, 29, 72, 0.14)';
+        p.ctx.fillRect(p.toX(t), Math.min(p.toY(y), p.toY(0)), p.toX(t+0.09)-p.toX(t), Math.abs(p.toY(y)-p.toY(0)));
+      }
+      p.plotFn(fn, p.c.accent, 2.8);
+      const y1 = fn(x), y2 = fn(-x);
+      p.pt(x, y1, p.c.violet, true, 6, `P(${x.toFixed(1)}, ${y1.toFixed(1)})`);
+      p.pt(-x, y2, p.c.amber, true, 6, `P'(-${x.toFixed(1)}, ${y2.toFixed(1)})`);
+      if (m4Curve === 'x2m2') {
+        info.innerHTML = `🪞 <strong>PARI:</strong> <span class="math">f(-${x.toFixed(1)}) = f(${x.toFixed(1)}) = ${y1.toFixed(2)}</span> (stessa altezza!). Zone verdi = positiva (+), zone rosse = negativa (−).`;
+      } else {
+        info.innerHTML = `🔄 <strong>DISPARI e SEMPRE CRESCENTE:</strong> <span class="math">f(-${x.toFixed(1)}) = -f(${x.toFixed(1)})</span> (altezza opposta!).`;
+      }
+    }
+
+    let m5Curve = 'x2';
+    function drawM5() {
+      const p = createPlot(document.getElementById('cv-m5'), -4, 4, -3.5, 4.5);
+      if (!p) return;
+      const k = parseFloat(document.getElementById('m5-sl').value);
+      document.getElementById('m5-k-lbl').textContent = `k = ${k.toFixed(1)}`;
+      let xs = [], desc = '';
+      if (m5Curve === 'x2') {
+        p.plotFn(x => x*x, p.c.rose, 2.8);
+        if (k > 0.01) xs = [-Math.sqrt(k), Math.sqrt(k)]; else if (Math.abs(k)<=0.01) xs = [0];
+        desc = 'Né iniettiva (2 tocchi per k>0) né suriettiva (0 tocchi per k<0).';
+      } else if (m5Curve === 'lin') {
+        p.plotFn(x => 2*x - 1, p.c.emerald, 2.8);
+        xs = [(k + 1) / 2];
+        desc = 'Biiettiva! Ogni linea orizzontale la tocca esattamente 1 volta.';
+      } else {
+        p.plotFn(x => x*x*x * 0.4, p.c.emerald, 2.8);
+        xs = [Math.cbrt(k / 0.4)];
+        desc = 'Biiettiva! Ogni linea orizzontale la tocca esattamente 1 volta.';
+      }
+      p.ctx.save(); p.ctx.strokeStyle = p.c.amber; p.ctx.lineWidth = 2; p.ctx.setLineDash([5,4]);
+      p.ctx.beginPath(); p.ctx.moveTo(p.pad.l, p.toY(k)); p.ctx.lineTo(p.pad.l+p.pw, p.toY(k)); p.ctx.stroke(); p.ctx.restore();
+      xs.forEach(x => { if (x >= -4 && x <= 4) p.pt(x, k, xs.length === 1 ? p.c.emerald : p.c.rose, true, 6.5); });
+      document.getElementById('m5-info').innerHTML = `Intersezioni con <span class="math">y = ${k.toFixed(1)}</span>: <strong>${xs.length}</strong> · ${desc}`;
+    }
+
+    let m6Curve = 'lin';
+    function drawM6() {
+      const p = createPlot(document.getElementById('cv-m6'), -2.5, 4.5, -2.5, 4.5);
+      if (!p) return;
+      const a = parseFloat(document.getElementById('m6-sl').value);
+      document.getElementById('m6-a-lbl').textContent = `a = ${a.toFixed(2)}`;
+      p.plotFn(x => x, p.c.text, 1.4, [-2.5, 4.5], true);
+      let b = 0;
+      if (m6Curve === 'lin') {
+        p.plotFn(x => 2*x - 1, p.c.accent, 2.8);
+        p.plotFn(x => (x + 1)/2, p.c.amber, 2.8);
+        b = 2*a - 1;
+      } else {
+        p.plotFn(x => x*x, p.c.accent, 2.8, [0, 4.5]);
+        p.plotFn(x => x>=0 ? Math.sqrt(x) : null, p.c.amber, 2.8, [0, 4.5]);
+        b = a*a;
+      }
+      p.ctx.save(); p.ctx.strokeStyle = p.c.violet; p.ctx.setLineDash([4,4]); p.ctx.beginPath();
+      p.ctx.moveTo(p.toX(a), p.toY(b)); p.ctx.lineTo(p.toX(b), p.toY(a)); p.ctx.stroke(); p.ctx.restore();
+      p.pt(a, b, p.c.accent, true, 6, `P(${a.toFixed(1)}, ${b.toFixed(1)})`);
+      p.pt(b, a, p.c.amber, true, 6, `P'(${b.toFixed(1)}, ${a.toFixed(1)})`);
+      document.getElementById('m6-info').innerHTML =
+        `🪞 Specchio su <span class="math">y = x</span>: <span class="math">P(${a.toFixed(1)}, ${b.toFixed(1)})</span> diventa <span class="math">P'(${b.toFixed(1)}, ${a.toFixed(1)})</span>!`;
+    }
+
+    function updateCompMachine() {
+      const x = parseInt(document.getElementById('comp-sl').value, 10);
+      document.getElementById('comp-x-lbl').textContent = `x = ${x}`;
+      const fx = 2*x + 1, gfx = fx*fx - 3;
+      const gx = x*x - 3, fgx = 2*gx + 1;
+      document.getElementById('comp-gf-step1').textContent = `Passo 1: f(${x}) = 2(${x}) + 1 = ${fx}`;
+      document.getElementById('comp-gf-step2').textContent = `Passo 2: g(${fx}) = (${fx})² - 3 = ${gfx}`;
+      document.getElementById('comp-fg-step1').textContent = `Passo 1: g(${x}) = (${x})² - 3 = ${gx}`;
+      document.getElementById('comp-fg-step2').textContent = `Passo 2: f(${gx}) = 2(${gx}) + 1 = ${fgx}`;
+    }
+
+    /* 6. TAB 3 — 8 ESEMPI SVOLTI PASSO-PASSO */
+    const EXAMPLES = [
+      {
+        title: '1. Tracciare per punti una retta e una parabola',
+        prompt: 'Disegniamo <span class="math">f(x) = 2x - 1</span> (retta) e <span class="math">g(x) = x² - 2</span> (parabola) calcolando alcuni punti.',
+        cap: 'Retta f(x) = 2x - 1 (blu) e parabola g(x) = x² - 2 (viola)',
+        steps: [
+          { do: 'Scegliamo 3 valori semplici per <span class="math">x</span>: ad esempio <span class="math">-1, 0, 2</span>.', why: 'Scegliere numeri piccoli rende i calcoli veloci e facili da posizionare sul piano.' },
+          { do: 'Per <span class="math">f(x) = 2x - 1</span>: ottengo <span class="math">(-1, -3)</span>, <span class="math">(0, -1)</span>, <span class="math">(2, 3)</span>. Li unisco con una linea dritta.', why: 'Se la x ha esponente 1 (nessun quadrato), il grafico è sempre una retta.' },
+          { do: 'Per <span class="math">g(x) = x² - 2</span>: ottengo <span class="math">(-1, -1)</span>, <span class="math">(0, -2)</span>, <span class="math">(2, 2)</span>. Li unisco con una curva a "U".', why: 'Quando compare x², il grafico è una parabola con il vertice in (0, -2).' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -3.5, 3.5, -3.5, 4.5); if (!p) return;
+          p.plotFn(x => 2*x - 1, p.c.accent, 2.6);
+          p.plotFn(x => x*x - 2, p.c.violet, 2.6);
+          p.pt(0, -1, p.c.accent, true, 5); p.pt(2, 3, p.c.accent, true, 5);
+          p.pt(0, -2, p.c.violet, true, 5); p.pt(2, 2, p.c.violet, true, 5);
+        }
+      },
+      {
+        title: '2. Calcolare una funzione a tratti e il valore assoluto',
+        prompt: 'Calcola <span class="math">f(-2)</span> e <span class="math">f(0)</span> per <span class="math">f(x) = { 2x-1 se x&lt;0 ; x²+3 se x≥0 }</span>, e <span class="math">g(1)</span> per <span class="math">g(x) = |x - 3|</span>.',
+        cap: 'Grafico della funzione a tratti f(x)',
+        steps: [
+          { do: 'Per <span class="math">f(-2)</span>: poiché <span class="math">-2 &lt; 0</span>, uso il primo ramo: <span class="math">2(-2) - 1 = -4 - 1 = -5</span>.', why: 'Prima di sostituire, controllo sempre quale condizione soddisfa il numero x.' },
+          { do: 'Per <span class="math">f(0)</span>: poiché <span class="math">0 ≥ 0</span> (c\'è l\'uguale!), uso il secondo ramo: <span class="math">0² + 3 = 3</span>.', why: 'Il simbolo ≥ include lo zero, mentre < lo esclude.' },
+          { do: 'Per <span class="math">g(1) = |1 - 3| = |-2| = 2</span>.', why: 'Il valore assoluto trasforma qualsiasi numero negativo nel suo corrispondente positivo.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -3, 3, -5, 6); if (!p) return;
+          p.plotFn(x => 2*x - 1, p.c.accent, 2.6, [-3, -0.01]);
+          p.plotFn(x => x*x + 3, p.c.violet, 2.6, [0, 3]);
+          p.pt(0, -1, p.c.accent, false, 6); p.pt(0, 3, p.c.violet, true, 6, '(0, 3) ●');
+        }
+      },
+      {
+        title: '3. Dominio di una funzione fratta',
+        prompt: 'Trova il dominio naturale di <span class="math">f(x) = (3x + 1) / (x² - 9)</span>.',
+        cap: 'Barriere verticali vietate in x = -3 e x = 3',
+        steps: [
+          { do: 'Imposto il denominatore diverso da zero: <span class="math">x² - 9 ≠ 0</span>.', why: 'Regola d\'oro n.1: non si può mai dividere per 0! Il numeratore (3x+1) non dà problemi.' },
+          { do: 'Risolvo l\'equazione <span class="math">x² - 9 = 0 → x² = 9 → x = ±3</span>.', why: 'Sia (+3)² che (-3)² danno 9, quindi ci sono DUE numeri da escludere.' },
+          { do: 'Scrivo il dominio: <span class="math">D = ℝ \\ {-3, 3}</span>.', why: 'Significa: vanno bene tutti i numeri reali tranne -3 e +3.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -5, 5, -4, 4); if (!p) return;
+          p.plotFn(x => Math.abs(x*x-9)>0.2 ? (3*x+1)/(x*x-9) : null, p.c.accent, 2.5);
+          p.pt(-3, 0, p.c.rose, false, 6, '-3'); p.pt(3, 0, p.c.rose, false, 6, '3');
+        }
+      },
+      {
+        title: '4. Dominio con radice quadrata e denominatore',
+        prompt: 'Trova il dominio di <span class="math">h(x) = (x + 2) / √(4 - x)</span> e di <span class="math">k(x) = √(x + 5) / (x - 1)</span>.',
+        cap: 'Grafico di h(x) su (-∞, 4)',
+        steps: [
+          { do: 'Per <span class="math">h(x)</span>: la radice è al denominatore, quindi serve <span class="math">4 - x &gt; 0</span> (senza l\'uguale!).', why: 'Sotto radice quadrata serve ≥ 0, ma al denominatore non può valere 0: insieme fanno > 0.' },
+          { do: 'Risolvo: <span class="math">-x &gt; -4 → x &lt; 4</span>. Quindi <span class="math">D_h = (-∞, 4)</span>.', why: 'Ricorda il Kit di Ripasso: cambiando segno a entrambi i lati, il verso > si gira in <!' },
+          { do: 'Per <span class="math">k(x)</span>: servono due condizioni insieme: <span class="math">x + 5 ≥ 0</span> (cioè <span class="math">x ≥ -5</span>) e <span class="math">x ≠ 1</span> → <span class="math">[-5, 1) ∪ (1, +∞)</span>.', why: 'Mettiamo insieme tutte le regole: da -5 in poi, saltando il buco in 1.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -4, 5, -3, 6); if (!p) return;
+          p.ctx.fillStyle = 'rgba(225,29,72,0.1)'; p.ctx.fillRect(p.toX(4), p.pad.t, p.toX(5)-p.toX(4), p.ph);
+          p.plotFn(x => x < 3.92 ? (x+2)/Math.sqrt(4-x) : null, p.c.accent, 2.6, [-4, 3.92]);
+          p.pt(4, 0, p.c.rose, false, 6, 'x < 4');
+        }
+      },
+      {
+        title: '5. Uguaglianza tra funzioni (il caso del "buco")',
+        prompt: 'Le funzioni <span class="math">f(x) = x + 1</span> e <span class="math">g(x) = (x² - 1)/(x - 1)</span> sono uguali?',
+        cap: 'Stessa retta, ma g(x) ha un buco in (1, 2)',
+        steps: [
+          { do: 'Trovo i domini: <span class="math">D_f = ℝ</span>, mentre in <span class="math">g(x)</span> serve <span class="math">x - 1 ≠ 0</span>, quindi <span class="math">D_g = ℝ \\ {1}</span>.', why: 'Prima di semplificare una frazione, si calcola SEMPRE il dominio!' },
+          { do: 'Anche se per <span class="math">x ≠ 1</span> si semplifica in <span class="math">x + 1</span>, i domini restano diversi.', why: 'In x = 1, f(1) = 2 mentre g(1) non esiste (viene 0/0).' },
+          { do: 'Conclusione: <strong>NON sono uguali</strong> (<span class="math">f ≠ g</span>).', why: 'Due funzioni sono uguali solo se hanno stessa formula E stesso identico dominio.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -3, 4, -2, 5); if (!p) return;
+          p.plotFn(x => x + 1, p.c.accent, 2.8);
+          p.pt(1, 2, p.c.rose, false, 7, 'Buco (1, 2)');
+        }
+      },
+      {
+        title: '6. Simmetria (pari/dispari) e studio del segno',
+        prompt: 'Studia simmetria e segno di <span class="math">f(x) = x³ / (x² + 1)</span>.',
+        cap: 'Grafico di f(x) = x³/(x²+1): dispari, passa per O(0,0)',
+        steps: [
+          { do: 'Sostituisco <span class="math">-x</span> al posto di <span class="math">x</span>: <span class="math">f(-x) = (-x)³ / ((-x)² + 1) = -x³ / (x² + 1) = -f(x)</span>.', why: 'Un numero negativo al cubo resta negativo, al quadrato diventa positivo.' },
+          { do: 'Poiché <span class="math">f(-x) = -f(x)</span>, la funzione è <strong>dispari</strong> (simmetrica rispetto all\'origine).', why: 'Questo ci dice già che la metà sinistra è la metà destra ribaltata di 180°.' },
+          { do: 'Segno: <span class="math">x² + 1</span> è sempre positivo! Quindi il segno dipende solo da <span class="math">x³</span>: positiva per <span class="math">x &gt; 0</span>, negativa per <span class="math">x &lt; 0</span>, zero in <span class="math">x = 0</span>.', why: 'Un quadrato più 1 non può mai essere negativo né zero.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -3.5, 3.5, -3.5, 3.5); if (!p) return;
+          p.plotFn(x => (x*x*x)/(x*x+1), p.c.accent, 2.8);
+          p.pt(0, 0, p.c.amber, true, 5.5, 'Zero O(0,0)');
+        }
+      },
+      {
+        title: '7. Verificare la biiettività e calcolare l\'inversa',
+        prompt: 'Calcola la funzione inversa di <span class="math">f(x) = 2x - 5</span>.',
+        cap: 'f(x) = 2x - 5 (blu), f⁻¹(x) = (x+5)/2 (ambra) e specchio y = x',
+        steps: [
+          { do: 'È una retta obliqua: ogni linea orizzontale la tocca 1 sola volta → è <strong>biiettiva</strong> (invertibile).', why: 'Solo le funzioni biiettive (senza doppioni) possono tornare indietro.' },
+          { do: 'Scrivo <span class="math">y = 2x - 5</span> e <strong>scambio x e y</strong>: ottengo <span class="math">x = 2y - 5</span>.', why: 'Scambiare x e y significa invertire ingresso e uscita.' },
+          { do: 'Isolo la <span class="math">y</span>: <span class="math">x + 5 = 2y → y = (x + 5) / 2</span>. Questa è <span class="math">f⁻¹(x)</span>!', why: 'Sposto -5 cambiando segno (+5), poi divido tutto per 2.' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -4, 6, -5, 6, { stepX: 2, stepY: 2 }); if (!p) return;
+          p.plotFn(x => x, p.c.text, 1.3, [-4, 6], true);
+          p.plotFn(x => 2*x - 5, p.c.accent, 2.6);
+          p.plotFn(x => (x + 5)/2, p.c.amber, 2.6);
+        }
+      },
+      {
+        title: '8. Composizione di funzioni',
+        prompt: 'Date <span class="math">f(x) = 2x + 1</span> e <span class="math">g(x) = x² - 3</span>, calcola <span class="math">(g ∘ f)(x)</span> e <span class="math">(f ∘ g)(x)</span>.',
+        cap: 'Confronto: g(f(x)) (blu) vs f(g(x)) (viola)',
+        steps: [
+          { do: '<span class="math">(g ∘ f)(x) = g(f(x))</span>: metto l\'intera formula <span class="math">2x + 1</span> dentro la <span class="math">x</span> di <span class="math">g</span> → <span class="math">(2x + 1)² - 3</span>.', why: 'In g(f(x)) si parte sempre dall\'interno (f) e si sostituisce nell\'esterno (g).' },
+          { do: 'Sviluppo il quadrato: <span class="math">4x² + 4x + 1 - 3 = 4x² + 4x - 2</span>.', why: 'Quadrato di binomio: (a+b)² = a² + 2ab + b².' },
+          { do: '<span class="math">(f ∘ g)(x) = f(g(x)) = 2(x² - 3) + 1 = 2x² - 6 + 1 = 2x² - 5</span>.', why: 'I risultati sono diversi: nella composizione l\'ordine conta!' }
+        ],
+        draw: c => {
+          const p = createPlot(c, -3, 3, -6, 6, { stepX: 1, stepY: 2 }); if (!p) return;
+          p.plotFn(x => 4*x*x + 4*x - 2, p.c.accent, 2.6);
+          p.plotFn(x => 2*x*x - 5, p.c.violet, 2.6);
+        }
+      }
+    ];
+    let exIdx = 0, exStep = 1;
+    function renderExample() {
+      const ex = EXAMPLES[exIdx];
+      document.getElementById('ex-title').textContent = ex.title;
+      document.getElementById('ex-prompt').innerHTML = ex.prompt;
+      document.getElementById('ex-cap').textContent = ex.cap;
+      const box = document.getElementById('ex-steps');
+      box.innerHTML = '';
+      for (let i = 0; i < exStep; i++) {
+        const s = ex.steps[i];
+        const d = document.createElement('div');
+        d.className = 'soft-box p-4 space-y-2';
+        d.innerHTML = `
+          <div class="text-xs font-bold uppercase" style="color:var(--accent);">Passaggio ${i + 1} di ${ex.steps.length}</div>
+          <div class="text-sm">${s.do}</div>
+          <div class="callout why text-xs"><strong>💡 Perché si fa così?</strong> ${s.why}</div>`;
+        box.appendChild(d);
+      }
+      document.getElementById('btn-ex-next').disabled = exStep >= ex.steps.length;
+      ex.draw(document.getElementById('cv-ex'));
+    }
+
+    /* 7. TAB 4 — PALESTRA GUIDATA (6 MISSIONI × 6 = 36 ESERCIZI) */
+    const MISSIONS = [
+      {
+        id: 'm1', title: 'M1 · Cos\'è una funzione & Grafici', desc: 'Test delle rette verticali, immagini e lettura di grafici.',
+        questions: [
+          {
+            q: 'Osserva il grafico della circonferenza x² + y² = 9. Perché NON è una funzione?',
+            draw: c => {
+              const p = createPlot(c, -4, 4, -4, 4); if (!p) return;
+              p.plotFn(x => 9-x*x>=0 ? Math.sqrt(9-x*x) : null, p.c.rose, 2.8, [-3,3]);
+              p.plotFn(x => 9-x*x>=0 ? -Math.sqrt(9-x*x) : null, p.c.rose, 2.8, [-3,3]);
+              p.pt(0, 3, p.c.rose, true, 5); p.pt(0, -3, p.c.rose, true, 5);
+            },
+            h1: 'Usa il test delle rette verticali: una funzione può avere al massimo 1 tocco per ogni linea verticale.',
+            h2: 'Immagina la linea verticale x = 0 (l\'asse y): tocca sia (0, 3) sia (0, -3).',
+            options: [
+              { text: 'Perché una linea verticale la tocca in 2 punti diversi', correct: true },
+              { text: 'Perché è una figura chiusa', correct: false },
+              { text: 'Perché tocca l\'asse x', correct: false },
+              { text: 'Perché ha numeri negativi', correct: false }
+            ],
+            ok: 'Esatto! Per x = 0 escono due valori (+3 e -3), quindi viola la regola della funzione.',
+            err: 'Ricorda il distributore automatico: a una stessa x non possono corrispondere due y diverse.'
+          },
+          {
+            q: 'Data f(x) = 2x - 1, quanto vale f(3)?',
+            h1: 'Calcolare f(3) significa mettere il numero 3 al posto della x nella formula.',
+            h2: 'Sostituisci: 2 · (3) - 1 = 6 - 1 = ...',
+            options: [
+              { text: '5', correct: true },
+              { text: '7', correct: false },
+              { text: '4', correct: false },
+              { text: '6', correct: false }
+            ],
+            ok: 'Perfetto! 2 · 3 - 1 = 6 - 1 = 5.',
+            err: 'Attenzione al segno: 2 per 3 fa 6, poi devi togliere 1.'
+          },
+          {
+            q: 'Quale di queste curve rappresenta una FUNZIONE valida?',
+            h1: 'Cerca la formula in cui per ogni x ottieni un solo risultato y (senza ±).',
+            h2: 'Nella parabola y = x² - 2, ogni numero al quadrato dà un solo risultato.',
+            options: [
+              { text: 'y = x² - 2', correct: true },
+              { text: 'y² = x', correct: false },
+              { text: 'x² + y² = 9', correct: false },
+              { text: 'x = 3 (retta verticale)', correct: false }
+            ],
+            ok: 'Bravo! y = x² - 2 supera il test delle rette verticali ovunque.',
+            err: 'Nelle altre curve, a una stessa x corrispondono due (o infinite) y diverse.'
+          },
+          {
+            q: 'Data g(x) = x² - 2, quanto vale g(-2)?',
+            h1: 'Ricorda che un numero negativo elevato al quadrato diventa POSITIVO!',
+            h2: '(-2)² - 2 = (+4) - 2 = ...',
+            options: [
+              { text: '2', correct: true },
+              { text: '-6', correct: false },
+              { text: '6', correct: false },
+              { text: '-2', correct: false }
+            ],
+            ok: 'Ottimo! (-2)² = +4, e 4 - 2 = 2.',
+            err: 'Attenzione: (-2) · (-2) fa +4 (meno per meno fa più!), non -4.'
+          },
+          {
+            q: 'Nella metafora del distributore automatico, cos\'è l\'IMMAGINE di una funzione?',
+            h1: 'Distingui tra gli ingressi (x) e le uscite (y).',
+            h2: 'L\'immagine è l\'insieme dei risultati y che la macchina produce davvero.',
+            options: [
+              { text: 'L\'insieme di tutte le uscite y effettivamente raggiunte', correct: true },
+              { text: 'L\'insieme dei codici x in ingresso', correct: false },
+              { text: 'Solo il punto (0, 0)', correct: false },
+              { text: 'Le zone vietate del dominio', correct: false }
+            ],
+            ok: 'Esatto! Il dominio sono gli ingressi x, l\'immagine sono le uscite y raggiunte.',
+            err: 'Rileggi la differenza: x = dominio (ingressi), y raggiunte = immagine (uscite).'
+          },
+          {
+            q: 'Osserva il grafico di y = |x|. Qual è il suo insieme immagine (le altezze y raggiunte)?',
+            draw: c => { const p = createPlot(c, -3, 3, -2, 4); if (!p) return; p.plotFn(x => Math.abs(x), p.c.accent, 2.8); },
+            h1: 'Guarda in verticale: la curva scende mai sotto lo zero?',
+            h2: 'Il punto più basso è (0, 0), poi sale all\'infinito.',
+            options: [
+              { text: '[0, +∞)', correct: true },
+              { text: 'ℝ (tutti i numeri)', correct: false },
+              { text: '(-∞, 0]', correct: false },
+              { text: '(0, +∞)', correct: false }
+            ],
+            ok: 'Perfetto! Il valore assoluto non è mai negativo e raggiunge lo 0 (parentesi quadra).',
+            err: 'Guarda l\'asse y: sotto lo zero il grafico non esiste, mentre lo zero è toccato!'
+          }
+        ]
+      },
+      {
+        id: 'm2', title: 'M2 · A Tratti & Valore Assoluto', desc: 'Scegliere il ramo giusto, pallini pieni/vuoti e |x|.',
+        questions: [
+          {
+            q: 'Data h(x) = { x + 2 se x ≤ 1 ; -x + 5 se x > 1 }, quanto vale h(1)?',
+            h1: 'Guarda dove si trova il simbolo ≤ (minore o UGUALE).',
+            h2: '1 soddisfa x ≤ 1, quindi usa il primo ramo: 1 + 2 = ...',
+            options: [
+              { text: '3', correct: true },
+              { text: '4', correct: false },
+              { text: 'Non esiste', correct: false },
+              { text: '1', correct: false }
+            ],
+            ok: 'Esatto! Con x = 1 si usa il primo ramo (pallino pieno ●): 1 + 2 = 3.',
+            err: 'Controlla il simbolo: x > 1 esclude l\'1, mentre x ≤ 1 lo include!'
+          },
+          {
+            q: 'Con la stessa funzione h(x) = { x + 2 se x ≤ 1 ; -x + 5 se x > 1 }, quanto vale h(3)?',
+            h1: '3 è più grande di 1, quindi quale ramo devi usare?',
+            h2: 'Usa il secondo ramo: -(3) + 5 = ...',
+            options: [
+              { text: '2', correct: true },
+              { text: '5', correct: false },
+              { text: '8', correct: false },
+              { text: '-2', correct: false }
+            ],
+            ok: 'Bravo! Poiché 3 > 1, h(3) = -3 + 5 = 2.',
+            err: '3 è maggiore di 1, quindi devi sostituire nel secondo ramo (-x + 5).'
+          },
+          {
+            q: 'Quanto vale g(1) per la funzione valore assoluto g(x) = |x - 3|?',
+            h1: 'Prima fai la sottrazione dentro le sbarrette, poi rendi il risultato positivo.',
+            h2: '|1 - 3| = |-2| = ...',
+            options: [
+              { text: '2', correct: true },
+              { text: '-2', correct: false },
+              { text: '4', correct: false },
+              { text: '0', correct: false }
+            ],
+            ok: 'Perfetto! |1 - 3| = |-2| = 2.',
+            err: 'Il valore assoluto |...| trasforma i numeri negativi in positivi!'
+          },
+          {
+            q: 'Su un grafico a tratti, cosa indica un pallino VUOTO ○ su un punto?',
+            h1: 'Ripensa al Traduttore di Intervalli della Partenza!',
+            h2: 'Pallino pieno ● = incluso; pallino vuoto ○ = ...',
+            options: [
+              { text: 'Che quel punto è escluso da quel ramo', correct: true },
+              { text: 'Che quel punto è incluso', correct: false },
+              { text: 'Che la funzione vale 0', correct: false },
+              { text: 'Che c\'è un errore nel grafico', correct: false }
+            ],
+            ok: 'Esatto! Il pallino vuoto ○ significa "escluso" (come le parentesi tonde).',
+            err: 'Ricorda: pieno ● = incluso, vuoto ○ = escluso.'
+          },
+          {
+            q: 'Data f(x) = { 2x - 1 se x < 0 ; x² + 3 se x ≥ 0 }, quanto vale f(-2)?',
+            h1: '-2 è negativo (< 0), quindi usa la prima formula.',
+            h2: '2 · (-2) - 1 = -4 - 1 = ...',
+            options: [
+              { text: '-5', correct: true },
+              { text: '7', correct: false },
+              { text: '-3', correct: false },
+              { text: '3', correct: false }
+            ],
+            ok: 'Ottimo! 2(-2) - 1 = -4 - 1 = -5.',
+            err: 'Controlla il ramo: -2 < 0 usa 2x - 1, e -4 - 1 fa -5.'
+          },
+          {
+            q: 'Come si comporta |x| quando x è un numero NEGATIVO (x < 0)?',
+            h1: 'Prova con x = -5: cosa devi fare a -5 per farlo diventare +5?',
+            h2: 'Gli cambi segno mettendogli un meno davanti: -(-5) = +5.',
+            options: [
+              { text: 'Gli cambia segno: |x| = -x', correct: true },
+              { text: 'Lo lascia uguale: |x| = x', correct: false },
+              { text: 'Lo trasforma in 0', correct: false },
+              { text: 'Lo eleva al quadrato', correct: false }
+            ],
+            ok: 'Esatto! Se x è negativo, -x è positivo.',
+            err: 'Attenzione: se x = -5, scrivere -x significa -(-5) = +5!'
+          }
+        ]
+      },
+      {
+        id: 'm3', title: 'M3 · Dominio & Zone Vietate', desc: 'Denominatori ≠ 0, radici ≥ 0 e uguaglianza tra funzioni.',
+        questions: [
+          {
+            q: 'Qual è il dominio naturale di f(x) = 1 / (x - 1)?',
+            h1: 'Regola d\'oro n.1: il denominatore non può mai essere 0.',
+            h2: 'Poni x - 1 ≠ 0 → x ≠ ...',
+            options: [
+              { text: 'ℝ \\ {1}  (tutti tranne 1)', correct: true },
+              { text: 'ℝ \\ {-1}', correct: false },
+              { text: '[1, +∞)', correct: false },
+              { text: 'ℝ (tutti i numeri)', correct: false }
+            ],
+            ok: 'Perfetto! Solo x = 1 annulla il denominatore.',
+            err: 'Quale numero sostituito a x fa venire x - 1 = 0? È 1!'
+          },
+          {
+            q: 'Qual è il dominio naturale di g(x) = √(x - 2)?',
+            h1: 'Regola d\'oro n.2: sotto radice quadrata serve un numero ≥ 0.',
+            h2: 'Poni x - 2 ≥ 0 → x ≥ 2. Come si scrive con le parentesi?',
+            options: [
+              { text: '[2, +∞)', correct: true },
+              { text: '(2, +∞)', correct: false },
+              { text: '(-∞, 2]', correct: false },
+              { text: 'ℝ \\ {2}', correct: false }
+            ],
+            ok: 'Esatto! Il 2 è incluso (√0 = 0 esiste), quindi parentesi quadra [2, +∞).',
+            err: 'Ricorda: x ≥ 2 include il 2 (quadra [) e va verso destra (+∞).'
+          },
+          {
+            q: 'Quali valori vanno esclusi dal dominio di f(x) = (3x + 1) / (x² - 9)?',
+            h1: 'Risolvi il denominatore uguale a zero: x² - 9 = 0.',
+            h2: 'x² = 9 ha DUE soluzioni: +3 e -3.',
+            options: [
+              { text: 'Sia -3 che +3', correct: true },
+              { text: 'Solo +3', correct: false },
+              { text: 'Solo 9', correct: false },
+              { text: 'Nessuno', correct: false }
+            ],
+            ok: 'Bravo! Sia (-3)² che (+3)² fanno 9, quindi entrambi annullano il denominatore.',
+            err: 'Non dimenticare la soluzione negativa: anche (-3)² - 9 fa 0!'
+          },
+          {
+            q: 'Qual è il dominio di h(x) = (x + 2) / √(4 - x)?',
+            h1: 'La radice è al denominatore: serve strettamente > 0 (niente uguale!).',
+            h2: '4 - x > 0 → -x > -4 → gira il verso → x < 4.',
+            options: [
+              { text: '(-∞, 4)', correct: true },
+              { text: '(-∞, 4]', correct: false },
+              { text: '(4, +∞)', correct: false },
+              { text: '[4, +∞)', correct: false }
+            ],
+            ok: 'Ottimo! Hai ricordato sia lo strettamente maggiore che il cambio di verso!',
+            err: 'Attenzione: 4 - x > 0 diventa x < 4 (4 escluso, parentesi tonda).'
+          },
+          {
+            q: 'Le funzioni f(x) = x + 1 e g(x) = (x² - 1)/(x - 1) sono uguali?',
+            h1: 'Due funzioni sono uguali solo se hanno la stessa formula E lo stesso dominio.',
+            h2: 'In g(x) puoi mettere x = 1? No, viene 0/0!',
+            options: [
+              { text: 'No, perché g(x) ha un buco in x = 1 (domini diversi)', correct: true },
+              { text: 'Sì, perché si può semplificare la frazione', correct: false },
+              { text: 'Sì, hanno lo stesso identico grafico senza buchi', correct: false },
+              { text: 'No, perché danno risultati diversi per x = 2', correct: false }
+            ],
+            ok: 'Esatto! Un solo punto mancante basta a renderle funzioni diverse.',
+            err: 'Prima di semplificare bisogna sempre confrontare i domini!'
+          },
+          {
+            q: 'Qual è il dominio della radice cubica f(x) = ∛(x - 5)?',
+            h1: 'L\'indice 3 è DISPARI: esiste la radice cubica di un numero negativo (es. ∛(-8) = -2).',
+            h2: 'Non ci sono denominatori né radici di indice pari: nessuna zona vietata!',
+            options: [
+              { text: 'ℝ (tutti i numeri reali)', correct: true },
+              { text: '[5, +∞)', correct: false },
+              { text: 'ℝ \\ {5}', correct: false },
+              { text: '(5, +∞)', correct: false }
+            ],
+            ok: 'Perfetto! Le radici di indice dispari non creano zone vietate.',
+            err: 'La regola ≥ 0 vale solo per le radici di indice PARI (come √), non per ∛!'
+          }
+        ]
+      },
+      {
+        id: 'm4', title: 'M4 · Segno, Zeri, Simmetrie & Monotonia', desc: 'Leggere segno, zeri, parità e salite/discese dal grafico.',
+        questions: [
+          {
+            q: 'Osserva il grafico di f(x) = x² - 2. Quale simmetria possiede?',
+            draw: c => { const p = createPlot(c, -3, 3, -3, 4); if (!p) return; p.plotFn(x => x*x - 2, p.c.accent, 2.8); },
+            h1: 'Se pieghi il grafico lungo l\'asse verticale y, le due metà combaciano?',
+            h2: 'Sì! f(-x) = (-x)² - 2 = x² - 2 = f(x).',
+            options: [
+              { text: 'Pari (simmetrica rispetto all\'asse y)', correct: true },
+              { text: 'Dispari (simmetrica rispetto all\'origine)', correct: false },
+              { text: 'Né pari né dispari', correct: false },
+              { text: 'Sempre crescente', correct: false }
+            ],
+            ok: 'Esatto! La parabola con vertice sull\'asse y è una funzione pari.',
+            err: 'Guarda l\'asse verticale y: fa da specchio perfetto tra destra e sinistra (funzione pari).'
+          },
+          {
+            q: 'Cosa sono gli "zeri" di una funzione sul piano cartesiano?',
+            h1: 'Uno zero è un valore di x per cui f(x) = 0, cioè y = 0.',
+            h2: 'I punti con y = 0 si trovano tutti sull\'asse orizzontale x.',
+            options: [
+              { text: 'I punti dove il grafico taglia l\'asse x', correct: true },
+              { text: 'I punti dove il grafico taglia l\'asse y', correct: false },
+              { text: 'Le zone vietate del dominio', correct: false },
+              { text: 'Solo il punto (0, 0)', correct: false }
+            ],
+            ok: 'Perfetto! Dove y = 0, il grafico tocca l\'asse x.',
+            err: 'Ricorda: f(x) = 0 significa altezza y = 0, cioè sull\'asse x.'
+          },
+          {
+            q: 'Osserva il grafico di f(x) = x³/(x²+1). È pari o dispari?',
+            draw: c => { const p = createPlot(c, -3, 3, -3, 3); if (!p) return; p.plotFn(x => (x*x*x)/(x*x+1), p.c.accent, 2.8); },
+            h1: 'Se ruoti il grafico di 180° attorno al centro (0,0), torna uguale a prima.',
+            h2: 'f(-x) = -f(x): ad altezze opposte corrispondono x opposte.',
+            options: [
+              { text: 'Dispari (simmetrica rispetto all\'origine)', correct: true },
+              { text: 'Pari (simmetrica rispetto all\'asse y)', correct: false },
+              { text: 'Né pari né dispari', correct: false },
+              { text: 'Sempre positiva', correct: false }
+            ],
+            ok: 'Bravo! È una funzione dispari.',
+            err: 'Confronta destra (sopra) e sinistra (sotto): è una simmetria rispetto all\'origine (dispari).'
+          },
+          {
+            q: 'Quando una funzione si dice POSITIVA (f(x) > 0) guardando il grafico?',
+            h1: 'f(x) rappresenta l\'altezza y del punto.',
+            h2: 'y > 0 significa stare nella parte superiore del piano.',
+            options: [
+              { text: 'Quando il grafico si trova SOPRA l\'asse x', correct: true },
+              { text: 'Quando il grafico si trova a destra dell\'asse y', correct: false },
+              { text: 'Quando il grafico sta salendo', correct: false },
+              { text: 'Quando il grafico si trova SOTTO l\'asse x', correct: false }
+            ],
+            ok: 'Esatto! Sopra l\'asse x la y è positiva (+), sotto è negativa (−).',
+            err: 'Non confondere "positiva" (sopra l\'asse x) con "crescente" (in salita)!'
+          },
+          {
+            q: 'Nel grafico della densità dell\'acqua d(T) da 0°C a 20°C (massimo a 4°C), la funzione è:',
+            h1: 'Da 0°C a 4°C la curva sale; da 4°C a 20°C scende.',
+            h2: 'Quindi non è sempre in salita né sempre in discesa.',
+            options: [
+              { text: 'Crescente in [0, 4] e decrescente in [4, 20]', correct: true },
+              { text: 'Sempre crescente', correct: false },
+              { text: 'Sempre decrescente', correct: false },
+              { text: 'Costante', correct: false }
+            ],
+            ok: 'Perfetto! Cambia andamento proprio a 4°C.',
+            err: 'Ricorda il laboratorio: l\'acqua raggiunge il picco a 4°C, quindi prima sale e poi scende.'
+          },
+          {
+            q: 'Perché f(x) = √x non è né pari né dispari?',
+            h1: 'Per essere simmetrica rispetto all\'asse y o all\'origine, deve esistere sia a destra che a sinistra!',
+            h2: 'Il dominio di √x è [0, +∞): a sinistra dello zero non c\'è nulla.',
+            options: [
+              { text: 'Perché il suo dominio [0, +∞) non è simmetrico', correct: true },
+              { text: 'Perché passa per (0, 0)', correct: false },
+              { text: 'Perché è crescente', correct: false },
+              { text: 'Perché ha una radice', correct: false }
+            ],
+            ok: 'Esatto! Senza un dominio simmetrico non può esserci né parità né disparità.',
+            err: 'Guarda dove esiste √x: solo per x ≥ 0, quindi manca tutta la parte sinistra!'
+          }
+        ]
+      },
+      {
+        id: 'm5', title: 'M5 · Iniettiva, Suriettiva, Biiettiva', desc: 'Test delle rette orizzontali e corrispondenze.',
+        questions: [
+          {
+            q: 'Osserva y = x² (da ℝ a ℝ). Perché NON è iniettiva?',
+            draw: c => { const p = createPlot(c, -3, 3, -1, 4.5); if (!p) return; p.plotFn(x => x*x, p.c.rose, 2.8); },
+            h1: 'Usa il test delle rette orizzontali: per essere iniettiva, ogni linea orizzontale può toccare al massimo 1 volta.',
+            h2: 'La linea orizzontale y = 4 tocca sia x = -2 sia x = +2.',
+            options: [
+              { text: 'Perché una linea orizzontale (es. y = 4) la tocca in 2 punti', correct: true },
+              { text: 'Perché è una curva', correct: false },
+              { text: 'Perché passa per (0, 0)', correct: false },
+              { text: 'Perché è pari', correct: false }
+            ],
+            ok: 'Esatto! Due ingressi diversi (-2 e +2) danno la stessa uscita (4).',
+            err: 'Ricorda: iniettiva = nessun doppione (al massimo 1 tocco orizzontale).'
+          },
+          {
+            q: 'Osserva y = 2x - 1 (da ℝ a ℝ). Che tipo di funzione è?',
+            draw: c => { const p = createPlot(c, -3, 3, -3, 3); if (!p) return; p.plotFn(x => 2*x - 1, p.c.emerald, 2.8); },
+            h1: 'Traccia mentalmente linee orizzontali a qualunque altezza.',
+            h2: 'Ogni linea orizzontale tocca la retta obliqua esattamente 1 volta!',
+            options: [
+              { text: 'Biiettiva (sia iniettiva che suriettiva)', correct: true },
+              { text: 'Solo iniettiva', correct: false },
+              { text: 'Solo suriettiva', correct: false },
+              { text: 'Né iniettiva né suriettiva', correct: false }
+            ],
+            ok: 'Perfetto! Esattamente 1 tocco ovunque = biiettiva.',
+            err: 'Una retta obliqua copre tutte le altezze senza mai ripetersi: è biiettiva!'
+          },
+          {
+            q: 'Quando una funzione si dice SURIETTIVA (usando il test delle rette orizzontali)?',
+            h1: 'Suriettiva significa che tutte le altezze y del codominio vengono raggiunte.',
+            h2: 'Quindi nessuna linea orizzontale può rimanere "a vuoto" (0 tocchi).',
+            options: [
+              { text: 'Ogni linea orizzontale tocca il grafico ALMENO 1 volta (≥ 1)', correct: true },
+              { text: 'Ogni linea orizzontale tocca al massimo 1 volta (≤ 1)', correct: false },
+              { text: 'Ogni linea verticale tocca 1 volta', correct: false },
+              { text: 'Non tocca mai l\'asse x', correct: false }
+            ],
+            ok: 'Esatto! Suriettiva = almeno 1 tocco (nessuna altezza lasciata scoperta).',
+            err: 'Ricorda la tabella del Modulo 5: Iniettiva ≤ 1, Suriettiva ≥ 1, Biiettiva = 1.'
+          },
+          {
+            q: 'La funzione y = x² (da ℝ a ℝ) NON è suriettiva perché:',
+            h1: 'Guarda le linee orizzontali sotto l\'asse x (es. y = -2).',
+            h2: 'Nessun numero reale al quadrato può dare -2!',
+            options: [
+              { text: 'I numeri negativi (es. y = -2) non vengono mai raggiunti', correct: true },
+              { text: 'Tocca lo zero', correct: false },
+              { text: 'Ha due rami', correct: false },
+              { text: 'Cresce troppo velocemente', correct: false }
+            ],
+            ok: 'Bravo! Tutta la parte negativa del codominio ℝ resta scoperta.',
+            err: 'Suriettiva significa coprire tutto il codominio: qui i numeri negativi non sono raggiunti.'
+          },
+          {
+            q: 'Come possiamo rendere SURIETTIVA la funzione y = x² + 1?',
+            h1: 'Basta restringere il codominio solo alle altezze effettivamente raggiunte.',
+            h2: 'Il punto più basso di x² + 1 è y = 1, poi sale fino a +∞.',
+            options: [
+              { text: 'Scegliendo come codominio [1, +∞)', correct: true },
+              { text: 'Scegliendo come codominio [0, +∞)', correct: false },
+              { text: 'Scegliendo come codominio ℝ', correct: false },
+              { text: 'Non è possibile', correct: false }
+            ],
+            ok: 'Ottimo! Restringendo il codominio a Im(f) = [1, +∞), diventa suriettiva.',
+            err: 'Calcola il valore minimo: 0² + 1 = 1, quindi le uscite partono da 1!'
+          },
+          {
+            q: 'Una funzione è BIIETTIVA se e solo se:',
+            h1: 'Metti insieme iniettiva (≤ 1) e suriettiva (≥ 1).',
+            h2: 'Un numero che è sia ≤ 1 che ≥ 1 può essere solo...',
+            options: [
+              { text: 'È contemporaneamente iniettiva e suriettiva (= 1 tocco)', correct: true },
+              { text: 'È solo iniettiva', correct: false },
+              { text: 'È pari', correct: false },
+              { text: 'Ha dominio ℝ', correct: false }
+            ],
+            ok: 'Esatto! Biiettiva = corrispondenza perfetta 1 a 1.',
+            err: 'Biiettiva unisce entrambe le proprietà: iniettiva + suriettiva.'
+          }
+        ]
+      },
+      {
+        id: 'm6', title: 'M6 · Funzione Inversa & Composta', desc: 'Tornare indietro con f⁻¹ e catena di montaggio g(f(x)).',
+        questions: [
+          {
+            q: 'Qual è la funzione inversa di f(x) = 2x - 5?',
+            h1: 'Scrivi y = 2x - 5, scambia x e y (x = 2y - 5), poi isola y.',
+            h2: 'x + 5 = 2y → dividi tutto per 2 → y = ...',
+            options: [
+              { text: 'f⁻¹(x) = (x + 5) / 2', correct: true },
+              { text: 'f⁻¹(x) = (x - 5) / 2', correct: false },
+              { text: 'f⁻¹(x) = 2x + 5', correct: false },
+              { text: 'f⁻¹(x) = 1 / (2x - 5)', correct: false }
+            ],
+            ok: 'Perfetto! Hai applicato benissimo i 2 passi dell\'inversa.',
+            err: 'Attenzione ai segni: portando -5 dall\'altra parte diventa +5, poi dividi per 2.'
+          },
+          {
+            q: 'Se il punto P(2, 7) appartiene al grafico di f, quale punto appartiene a f⁻¹?',
+            h1: 'L\'inversa è lo specchio rispetto a y = x: scambia le due coordinate!',
+            h2: 'La x diventa y e la y diventa x: (2, 7) → ...',
+            options: [
+              { text: 'P\'(7, 2)', correct: true },
+              { text: 'P\'(-2, 7)', correct: false },
+              { text: 'P\'(2, -7)', correct: false },
+              { text: 'P\'(-7, -2)', correct: false }
+            ],
+            ok: 'Esatto! Scambiando ingresso e uscita, (2, 7) diventa (7, 2).',
+            err: 'Non devi cambiare i segni, ma solo scambiare di posto la x e la y!'
+          },
+          {
+            q: 'Per invertire y = x² e ottenere y = √x, a quale intervallo restringiamo il dominio?',
+            h1: 'Dobbiamo tenere un solo ramo della parabola in modo che diventi iniettiva.',
+            h2: 'Scegliamo il ramo destro, dove x è non negativo.',
+            options: [
+              { text: '[0, +∞)', correct: true },
+              { text: '(-∞, 0]', correct: false },
+              { text: 'ℝ', correct: false },
+              { text: '[-1, 1]', correct: false }
+            ],
+            ok: 'Bravo! Su [0, +∞) la parabola è iniettiva e la sua inversa è √x.',
+            err: 'La radice quadrata √x restituisce solo valori ≥ 0, quindi serve il ramo [0, +∞).'
+          },
+          {
+            q: 'Date f(x) = 2x + 1 e g(x) = x² - 3, quanto vale (g ∘ f)(1) = g(f(1))?',
+            h1: 'Catena di montaggio: prima calcola f(1), poi metti il risultato dentro g.',
+            h2: 'f(1) = 2(1) + 1 = 3. Ora calcola g(3) = 3² - 3 = ...',
+            options: [
+              { text: '6', correct: true },
+              { text: '-3', correct: false },
+              { text: '9', correct: false },
+              { text: '4', correct: false }
+            ],
+            ok: 'Ottimo! f(1) = 3 e g(3) = 9 - 3 = 6.',
+            err: 'Fai un passo alla volta: prima f(1) = 3, poi g(3) = 3² - 3 = 6.'
+          },
+          {
+            q: 'Con le stesse f(x) = 2x + 1 e g(x) = x² - 3, quanto vale (f ∘ g)(1) = f(g(1))?',
+            h1: 'Ora l\'ordine è invertito: prima calcola g(1), poi metti il risultato in f!',
+            h2: 'g(1) = 1² - 3 = -2. Ora calcola f(-2) = 2(-2) + 1 = ...',
+            options: [
+              { text: '-3', correct: true },
+              { text: '6', correct: false },
+              { text: '5', correct: false },
+              { text: '-5', correct: false }
+            ],
+            ok: 'Esatto! g(1) = -2 e f(-2) = -4 + 1 = -3. L\'ordine conta!',
+            err: 'Attenzione: g(1) = 1 - 3 = -2, poi 2(-2) + 1 = -4 + 1 = -3.'
+          },
+          {
+            q: 'In generale, nella composizione di funzioni, g ∘ f è uguale a f ∘ g?',
+            h1: 'Ripensa alle due domande appena fatte: hai ottenuto 6 e -3!',
+            h2: 'Cambiando l\'ordine delle stazioni, il risultato cambia.',
+            options: [
+              { text: 'No, in generale g ∘ f ≠ f ∘ g (l\'ordine conta)', correct: true },
+              { text: 'Sì, sono sempre uguali', correct: false },
+              { text: 'Sì, ma solo per x > 0', correct: false },
+              { text: 'Dipende solo dal segno di x', correct: false }
+            ],
+            ok: 'Perfetto! La composizione non è commutativa.',
+            err: 'Ricorda l\'esempio appena svolto: g(f(1)) = 6 mentre f(g(1)) = -3!'
+          }
+        ]
+      }
+    ];
+
+    /* 8. GYM ENGINE */
+    let activeM = null, gymIdx = 0, gymSolved = false;
+
+    function renderMissionGrid() {
+      const grid = document.getElementById('mission-grid');
+      grid.innerHTML = '';
+      MISSIONS.forEach(m => {
+        const doneMap = state.gymDone[m.id] || {};
+        const cnt = Object.keys(doneMap).length;
+        const pct = Math.round((cnt / m.questions.length) * 100);
+        const card = document.createElement('div');
+        card.className = 'card p-4 cursor-pointer hover:border-sky-500 transition flex flex-col gap-2';
+        if (cnt === m.questions.length) card.style.borderColor = 'var(--emerald)';
+        card.innerHTML = `
+          <div class="flex justify-between items-center text-xs font-bold">
+            <span class="px-2.5 py-0.5 rounded-full" style="background:var(--accent-soft);color:var(--accent);">${cnt} / ${m.questions.length} completati</span>
+            <span class="mono" style="color:var(--text-muted);">${pct}%</span>
+          </div>
+          <div class="font-bold text-sm">${m.title}</div>
+          <p class="text-xs flex-1" style="color:var(--text-muted);">${m.desc}</p>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--bg-input);">
+            <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500" style="width:${pct}%"></div>
+          </div>`;
+        card.addEventListener('click', () => {
+          activeM = m; gymIdx = 0;
+          document.getElementById('gym-list').classList.add('hidden');
+          document.getElementById('gym-quiz').classList.remove('hidden');
+          renderGymQ();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderGymQ() {
+      const q = activeM.questions[gymIdx];
+      gymSolved = false;
+      document.getElementById('gym-m-title').textContent = activeM.title;
+      document.getElementById('gym-q-cnt').textContent = `${gymIdx + 1} / ${activeM.questions.length}`;
+      document.getElementById('gym-q-bar').style.width = `${(gymIdx / activeM.questions.length) * 100}%`;
+      document.getElementById('gym-q-text').textContent = q.q;
+
+      const b1 = document.getElementById('box-h1'), b2 = document.getElementById('box-h2');
+      b1.classList.add('hidden'); b2.classList.add('hidden');
+      b1.innerHTML = `<strong>💡 Ricorda la regola:</strong> ${q.h1}`;
+      b2.innerHTML = `<strong>🪜 Primo passaggio guidato:</strong> ${q.h2}`;
+
+      const cvW = document.getElementById('gym-cv-wrap');
+      if (q.draw) { cvW.classList.remove('hidden'); requestAnimationFrame(() => q.draw(document.getElementById('cv-gym'))); }
+      else cvW.classList.add('hidden');
+
+      document.getElementById('gym-fb').classList.add('hidden');
+      document.getElementById('btn-gym-next').classList.add('hidden');
+
+      const optsDiv = document.getElementById('gym-opts');
+      optsDiv.innerHTML = '';
+      const shuffled = shuffleArray(q.options);
+      const lets = ['A', 'B', 'C', 'D'];
+      shuffled.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0" style="background:var(--bg-card);border:1px solid var(--border);">${lets[i]}</span><span>${opt.text}</span>`;
+        btn.addEventListener('click', () => {
+          if (gymSolved) return;
+          const fb = document.getElementById('gym-fb');
+          fb.classList.remove('hidden');
+          if (opt.correct === true) {
+            gymSolved = true;
+            btn.classList.add('correct');
+            optsDiv.querySelectorAll('.opt-btn').forEach(x => x.disabled = true);
+            if (!state.gymDone[activeM.id]) state.gymDone[activeM.id] = {};
+            const already = !!state.gymDone[activeM.id][gymIdx];
+            state.gymDone[activeM.id][gymIdx] = true;
+            if (!already) state.xp += 15;
+            saveState(); updateHeaderAndButtons();
+            fb.className = 'callout guide text-sm';
+            fb.innerHTML = `✅ <strong>Ottimo lavoro!</strong> ${!already ? '(+15 XP) ' : ''}${q.ok}`;
+            const nxt = document.getElementById('btn-gym-next');
+            nxt.classList.remove('hidden');
+            nxt.textContent = gymIdx === activeM.questions.length - 1 ? 'Completa Missione 🏆' : 'Prossima domanda →';
+          } else {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            fb.className = 'callout warn text-sm';
+            fb.innerHTML = `💡 <strong>Quasi!</strong> ${q.err} Riprova pure, oppure apri un aiuto qui sopra.`;
+          }
+        });
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    /* 9. HEADER, PROGRESS & BADGES */
+    function countDone() {
+      const mCnt = Object.keys(state.modulesDone).length;
+      let gCnt = 0;
+      MISSIONS.forEach(m => { if (state.gymDone[m.id]) gCnt += Object.keys(state.gymDone[m.id]).length; });
+      return { mCnt, gCnt };
+    }
+
+    function updateHeaderAndButtons() {
+      const { mCnt, gCnt } = countDone();
+      const pct = Math.round(((mCnt + gCnt) / 42) * 100);
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-prog-bar').style.width = pct + '%';
+      document.getElementById('hdr-prog-txt').textContent = pct + '%';
+
+      document.querySelectorAll('.btn-mod-done').forEach(btn => {
+        const id = btn.dataset.mod;
+        if (state.modulesDone[id]) {
+          btn.textContent = '✓ Modulo completato!';
+          btn.style.background = 'rgba(5, 150, 105, 0.14)';
+          btn.style.borderColor = 'var(--emerald)';
+          btn.style.color = 'var(--emerald)';
+        } else {
+          btn.textContent = 'Ho capito questo modulo ✓ (+25 XP)';
+          btn.style.background = 'transparent';
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.color = 'var(--accent)';
+        }
+      });
+      document.querySelectorAll('#mod-pills .pill-btn').forEach(p => {
+        p.classList.toggle('done-pill', !!state.modulesDone[p.dataset.mod]);
+      });
+    }
+
+    function renderProgress() {
+      const { mCnt, gCnt } = countDone();
+      document.getElementById('p-xp').textContent = state.xp;
+      document.getElementById('p-mods').textContent = `${mCnt} / 6`;
+      document.getElementById('p-gym').textContent = `${gCnt} / 36`;
+
+      const bars = document.getElementById('p-bars');
+      bars.innerHTML = '';
+      MISSIONS.forEach(m => {
+        const d = state.gymDone[m.id] ? Object.keys(state.gymDone[m.id]).length : 0;
+        const pct = Math.round((d / m.questions.length) * 100);
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">${m.title}</span>
+            <span class="mono" style="color:var(--text-muted);">${d}/${m.questions.length} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background:var(--bg-input);">
+            <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500" style="width:${pct}%"></div>
+          </div>`;
+        bars.appendChild(row);
+      });
+
+      const badges = [
+        { icon: 'fa-compass', name: 'Primo Passo', desc: 'Completa 1 modulo', ok: mCnt >= 1 },
+        { icon: 'fa-book-open', name: 'Esploratore', desc: 'Completa 3 moduli', ok: mCnt >= 3 },
+        { icon: 'fa-graduation-cap', name: 'Teoria Completa', desc: 'Tutti i 6 moduli', ok: mCnt === 6 },
+        { icon: 'fa-dumbbell', name: 'In Allenamento', desc: '10 esercizi svolti', ok: gCnt >= 10 },
+        { icon: 'fa-bullseye', name: 'Costanza', desc: '24 esercizi svolti', ok: gCnt >= 24 },
+        { icon: 'fa-trophy', name: 'Percorso Completo', desc: 'Tutti i 36 esercizi', ok: gCnt === 36 }
+      ];
+      const bWrap = document.getElementById('p-badges');
+      bWrap.innerHTML = '';
+      badges.forEach(b => {
+        const c = document.createElement('div');
+        c.className = 'badge-card' + (b.ok ? ' unlocked' : '');
+        c.innerHTML = `
+          <div class="text-2xl mb-1.5" style="color:${b.ok ? 'var(--emerald)' : 'var(--text-muted)'};"><i class="fa-solid ${b.icon}"></i></div>
+          <div class="font-bold text-xs">${b.name}</div>
+          <div class="text-[11px] mt-0.5" style="color:var(--text-muted);">${b.desc}</div>`;
+        bWrap.appendChild(c);
+      });
+    }
+
+    function redrawVisibleCanvases() {
+      const activeTab = document.querySelector('.tab-panel.active').id;
+      if (activeTab === 'tab-start') { drawCart(); drawIntLine(); }
+      else if (activeTab === 'tab-theory') {
+        const mod = document.querySelector('#mod-pills .pill-btn.active').dataset.mod;
+        if (mod === '1') drawM1();
+        if (mod === '2') drawM2();
+        if (mod === '3') drawM3();
+        if (mod === '4') drawM4();
+        if (mod === '5') drawM5();
+        if (mod === '6') drawM6();
+      } else if (activeTab === 'tab-examples') renderExample();
+    }
+
+    /* 10. INIT & EVENT LISTENERS */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderPrechecks();
+
+      // Main tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const t = btn.dataset.tab;
+          document.getElementById('tab-' + t).classList.add('active');
+          if (t === 'gym') { document.getElementById('gym-list').classList.remove('hidden'); document.getElementById('gym-quiz').classList.add('hidden'); renderMissionGrid(); }
+          if (t === 'progress') renderProgress();
+          requestAnimationFrame(redrawVisibleCanvases);
+        });
+      });
+
+      // Theme toggle
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        applyTheme(state.theme === 'light' ? 'dark' : 'light');
+        saveState();
+      });
+
+      // Modals
+      const bindModal = (openId, closeId, modalId) => {
+        const m = document.getElementById(modalId);
+        document.getElementById(openId).addEventListener('click', () => m.classList.add('open'));
+        document.getElementById(closeId).addEventListener('click', () => m.classList.remove('open'));
+        m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+      };
+      bindModal('btn-open-kit', 'btn-close-kit', 'modal-kit');
+      bindModal('btn-open-form', 'btn-close-form', 'modal-form');
+      bindModal('btn-open-reset', 'btn-cancel-reset', 'modal-reset');
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.xp = 0; state.modulesDone = {}; state.gymDone = {};
+        saveState(); updateHeaderAndButtons(); renderProgress(); renderMissionGrid();
+        document.getElementById('modal-reset').classList.remove('open');
+      });
+
+      // Tab 1 Start controls
+      document.getElementById('cart-x').addEventListener('input', drawCart);
+      document.getElementById('cart-y').addEventListener('input', drawCart);
+      document.querySelectorAll('#int-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#int-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); intIdx = parseInt(b.dataset.int, 10); drawIntLine();
+      }));
+
+      // Tab 2 Theory pills & complete buttons
+      document.querySelectorAll('#mod-pills .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#mod-pills .pill-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.mod-pane').forEach(p => p.classList.add('hidden'));
+        b.classList.add('active');
+        document.getElementById('mod-' + b.dataset.mod).classList.remove('hidden');
+        requestAnimationFrame(redrawVisibleCanvases);
+      }));
+      document.querySelectorAll('.btn-mod-done').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.mod;
+        if (!state.modulesDone[id]) {
+          state.modulesDone[id] = true;
+          state.xp += 25;
+          saveState(); updateHeaderAndButtons();
+        }
+      }));
+
+      // Mod 1-6 controls
+      document.querySelectorAll('#m1-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m1-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m1Curve = b.dataset.c; drawM1();
+      }));
+      document.getElementById('m1-sl').addEventListener('input', drawM1);
+
+      document.querySelectorAll('#m2-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m2-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m2Curve = b.dataset.c; drawM2();
+      }));
+      document.getElementById('m2-sl').addEventListener('input', drawM2);
+
+      document.querySelectorAll('#m3-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m3-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m3Curve = b.dataset.c; drawM3();
+      }));
+
+      document.querySelectorAll('#m4-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m4-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m4Curve = b.dataset.c;
+        const sl = document.getElementById('m4-sl');
+        if (m4Curve === 'water') { sl.min = 0; sl.max = 20; sl.step = 1; sl.value = 4; document.getElementById('m4-sl-title').textContent = 'Temperatura T (°C)'; }
+        else { sl.min = 0.5; sl.max = 2.5; sl.step = 0.25; sl.value = 1.5; document.getElementById('m4-sl-title').innerHTML = 'Esplora il punto <span class="math">x</span>'; }
+        drawM4();
+      }));
+      document.getElementById('m4-sl').addEventListener('input', drawM4);
+
+      document.querySelectorAll('#m5-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m5-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m5Curve = b.dataset.c; drawM5();
+      }));
+      document.getElementById('m5-sl').addEventListener('input', drawM5);
+
+      document.querySelectorAll('#m6-btns .ctrl-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#m6-btns .ctrl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); m6Curve = b.dataset.c; drawM6();
+      }));
+      document.getElementById('m6-sl').addEventListener('input', drawM6);
+      document.getElementById('comp-sl').addEventListener('input', updateCompMachine);
+
+      // Tab 3 Examples
+      document.querySelectorAll('#ex-pills .pill-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#ex-pills .pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); exIdx = parseInt(b.dataset.ex, 10); exStep = 1; renderExample();
+      }));
+      document.getElementById('btn-ex-next').addEventListener('click', () => { if (exStep < EXAMPLES[exIdx].steps.length) { exStep++; renderExample(); } });
+      document.getElementById('btn-ex-all').addEventListener('click', () => { exStep = EXAMPLES[exIdx].steps.length; renderExample(); });
+      document.getElementById('btn-ex-reset').addEventListener('click', () => { exStep = 1; renderExample(); });
+
+      // Tab 4 Gym
+      document.getElementById('btn-gym-back').addEventListener('click', () => {
+        document.getElementById('gym-quiz').classList.add('hidden');
+        document.getElementById('gym-list').classList.remove('hidden');
+        renderMissionGrid();
+      });
+      document.getElementById('btn-h1').addEventListener('click', () => document.getElementById('box-h1').classList.remove('hidden'));
+      document.getElementById('btn-h2').addEventListener('click', () => document.getElementById('box-h2').classList.remove('hidden'));
+      document.getElementById('btn-gym-next').addEventListener('click', () => {
+        if (gymIdx < activeM.questions.length - 1) { gymIdx++; renderGymQ(); }
+        else { document.getElementById('gym-quiz').classList.add('hidden'); document.getElementById('gym-list').classList.remove('hidden'); renderMissionGrid(); }
+      });
+
+      drawCart(); drawIntLine(); updateCompMachine(); renderMissionGrid();
+      window.addEventListener('resize', () => requestAnimationFrame(redrawVisibleCanvases));
+    });
+  </script>
+
+  <!-- FOOTER CREDITI -->
+  <footer class="bg-slate-800 text-slate-300 text-center py-4 text-xs border-t border-slate-700 mt-12">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p class="font-medium">
+        <i class="fa-solid fa-code text-emerald-400"></i> Based on an idea by <strong class="text-white">Nicola Cavani</strong>
+        <span class="bg-emerald-900/80 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700/60">v1.0</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
